@@ -51,23 +51,23 @@
   "ring-worn": {
     "width": 1200,
     "height": 1200,
-    "avif": "/img/ring-worn-240.e35ff9fb.avif 240w, /img/ring-worn-480.de081dbc.avif 480w, /img/ring-worn-800.4a03d9d3.avif 800w",
-    "webp": "/img/ring-worn-240.1a537c46.webp 240w, /img/ring-worn-480.6bfa81d2.webp 480w, /img/ring-worn-800.f715ef4a.webp 800w",
-    "src": "/img/ring-worn-800.f715ef4a.webp"
+    "avif": "/img/ring-worn-240.d9bfde59.avif 240w, /img/ring-worn-480.ff1ade1f.avif 480w, /img/ring-worn-800.c964a0e5.avif 800w",
+    "webp": "/img/ring-worn-240.260e5bb0.webp 240w, /img/ring-worn-480.037f2301.webp 480w, /img/ring-worn-800.6f22681b.webp 800w",
+    "src": "/img/ring-worn-800.6f22681b.webp"
   },
   "ring-worn-front": {
     "width": 1200,
     "height": 1200,
-    "avif": "/img/ring-worn-front-240.dd338369.avif 240w, /img/ring-worn-front-480.b7b1cd03.avif 480w, /img/ring-worn-front-800.8a6686c7.avif 800w",
-    "webp": "/img/ring-worn-front-240.f81db751.webp 240w, /img/ring-worn-front-480.5abe76da.webp 480w, /img/ring-worn-front-800.74ee8fa7.webp 800w",
-    "src": "/img/ring-worn-front-800.74ee8fa7.webp"
+    "avif": "/img/ring-worn-front-240.ea35f29f.avif 240w, /img/ring-worn-front-480.5d35a164.avif 480w, /img/ring-worn-front-800.6bec9cf8.avif 800w",
+    "webp": "/img/ring-worn-front-240.f39d9e9d.webp 240w, /img/ring-worn-front-480.125683c8.webp 480w, /img/ring-worn-front-800.2b904f31.webp 800w",
+    "src": "/img/ring-worn-front-800.2b904f31.webp"
   },
   "ring-shadow": {
     "width": 1200,
     "height": 1200,
-    "avif": "/img/ring-shadow-240.a49a65bc.avif 240w, /img/ring-shadow-480.0e9b1704.avif 480w",
-    "webp": "/img/ring-shadow-240.d3e10de5.webp 240w, /img/ring-shadow-480.1b1b561f.webp 480w",
-    "src": "/img/ring-shadow-480.1b1b561f.webp"
+    "avif": "/img/ring-shadow-240.bd0deac3.avif 240w, /img/ring-shadow-480.2f94be79.avif 480w",
+    "webp": "/img/ring-shadow-240.ab73841a.webp 240w, /img/ring-shadow-480.833a648e.webp 480w",
+    "src": "/img/ring-shadow-480.833a648e.webp"
   },
   "hand-night": {
     "width": 2400,

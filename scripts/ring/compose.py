@@ -49,7 +49,7 @@ def worn():
     half = Image.fromarray(half)
     half.save(f"{ART}ring-worn-front.png")
     skin = Image.new("RGBA", ring.size, (62, 30, 16, 0))
-    for blur, dx, dy, strength in [(9, 3, 16, 0.6), (34, 8, 40, 0.42)]:
+    for blur, dx, dy, strength in [(7, 2, 9, 0.7), (30, 8, 34, 0.45)]:
         shadow = alpha_only(half, (62, 30, 16), strength).filter(ImageFilter.GaussianBlur(blur))
         skin.alpha_composite(shadow.transform(ring.size, Image.AFFINE, (1, 0, -dx, 0, 1, -dy)))
     skin.save(f"{ART}ring-shadow.png")

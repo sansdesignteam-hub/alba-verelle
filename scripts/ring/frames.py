@@ -10,6 +10,7 @@ import sys
 from multiprocessing import Pool
 
 import bpy
+import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -21,12 +22,12 @@ CAMERA = gem.CAMERA  # degrees above the horizon; the ring turns, the camera and
 SPAN = gem.SPAN
 
 # tilt: how far we look down on the table. turn: around the vertical. lean: around the finger.
-# dark: the room, from bright (0) to dark (1).
-HERO = dict(tilt=20, turn=26, lean=0, dark=0)
-STONE = dict(tilt=64, turn=0, lean=0, dark=1)
-SETTING = dict(tilt=8, turn=66, lean=0, dark=1)
-BAND = dict(tilt=17, turn=-27, lean=0, dark=1)
-WORN = dict(tilt=66, turn=0, lean=-9, dark=0.4)  # as it goes onto the finger
+# dark: the room, from bright (0) to dark (1). hand: the light on the hand, from none (0) to all of it (1).
+HERO = dict(tilt=20, turn=26, lean=0, dark=0, hand=0)
+STONE = dict(tilt=64, turn=0, lean=0, dark=1, hand=0)
+SETTING = dict(tilt=8, turn=66, lean=0, dark=1, hand=0)
+BAND = dict(tilt=17, turn=-27, lean=0, dark=1, hand=0)
+WORN = dict(tilt=80, turn=0, lean=0, dark=0, hand=1)  # as it goes onto the finger
 # The last number is the part of the full size: the ring is small once it reaches the hand.
 PATH = [(HERO, STONE, 22, 1), (STONE, SETTING, 28, 1), (SETTING, BAND, 34, 1), (BAND, WORN, 24, 0.6)]
 
@@ -79,12 +80,27 @@ def main(out, job, size=1200, samples=72):
             print(path, flush=True)
 
 
+def on_hand(ring, amount):
+    """Light on the hand: a brighter stone, gold that picks up the warmth of the skin, and ends that turn away into shade. It comes in by `amount`."""
+    rgba = np.asarray(ring).astype(np.float32)
+    rgb = rgba[..., :3] / 255
+    before = rgb
+    gold = np.clip(((rgb.max(-1) - rgb.min(-1)) / (rgb.max(-1) + 0.01) - 0.12) / 0.2, 0, 1)[..., None]
+    rgb = np.minimum(rgb * 1.32, 1) * (1 - gold) + np.minimum(rgb**0.9 * (1.1, 0.99, 0.82), 1) * gold
+    x = np.abs(np.arange(ring.width) + 0.5 - ring.width / 2) * 28 / ring.width  # mm from the middle of the finger
+    rgb = rgb * (1 - 0.62 * np.clip((x - 7.2) / 2.8, 0, 1) ** 1.3)[None, :, None]
+    rgba[..., :3] = (before + (rgb - before) * amount) * 255
+    return Image.fromarray(rgba.astype(np.uint8))
+
+
 def set_stone(task):
     """Puts the traced stone behind the metal of one picture."""
     source, target, p = task
     metal = Image.open(source).convert("RGBA")
     stone = gem.picture(metal.width, 2, tilt=p["tilt"], turn=p["turn"], lean=p["lean"])
     stone.alpha_composite(metal)
+    if p["hand"]:
+        stone = on_hand(stone, p["hand"])
     stone.save(target)
 
 
