@@ -107,17 +107,23 @@ export function startJourney() {
   let spots = { hero: [0, 0, 1], stone: [0, 0, 1], setting: [0, 0, 1], band: [0, 0, 1] };
   let photo = { left: 0, top: 0, scale: 1 };
   const player = ringPlayer(el.canvas, () => render(), signal);
-  const stage = still
-    ? undefined
-    : handStage(
-        el.handMotion,
-        { night: el.night as HTMLImageElement, day: el.day as HTMLImageElement, ring: worn as HTMLImageElement[], finger: "/masks/finger.webp" },
-        () => {
-          el.hand.classList.toggle("moving", stage!.ready);
-          render();
-        },
-        signal,
-      );
+  // Made on the way to the hand, so it costs nothing while the page opens.
+  let stage: ReturnType<typeof handStage>;
+  let staged = still;
+  const setStage = () => {
+    if (staged) return;
+    staged = true;
+    stage = handStage(
+      el.handMotion,
+      { night: el.night as HTMLImageElement, day: el.day as HTMLImageElement, ring: worn as HTMLImageElement[], finger: "/masks/finger.webp" },
+      () => {
+        el.hand.classList.toggle("moving", stage!.ready);
+        render();
+      },
+      signal,
+    );
+    stage?.start();
+  };
 
   function paintWash(v: number) {
     let base: string = MIST;
@@ -369,7 +375,7 @@ export function startJourney() {
     const load = () => player.start();
     // The hand is loaded on the way to it, and it keeps breathing while it is in view.
     const live = () => {
-      if (state.v > 1 && state.v < 8.5) stage?.start();
+      if (state.v > 0.7 && state.v < 8.5) setStage();
       if (stage?.ready && state.v > 3.32 && state.v < 7.2) render();
     };
     gsap.ticker.add(live);
