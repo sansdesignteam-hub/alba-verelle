@@ -23,4 +23,4 @@ npm run build && npm start
 - Two page colors only: light grey `#E4E7EA` and ink `#1D2126`.
 - At 1440 x 810 each view matches its Figma frame.
 - Every scene fits one screen. Photos are never scaled down to fit short screens; the layout adapts.
-- `main` is production. Work on a branch.
+- `main` is production. Work on a branch; the preview is https://alba-verelle-sans-brothers.vercel.app.
