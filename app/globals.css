@@ -1,0 +1,856 @@
+@import "tailwindcss";
+
+/* Phones, and tablets held upright, share one composition. */
+@custom-variant phone {
+  @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+    @slot;
+  }
+}
+
+@theme {
+  --color-mist: #e4e7ea;
+  --color-ink: #1d2126;
+  --color-ink-hover: #3a424b;
+  --color-ink-active: #0e1114;
+  --color-snow: #f7f8f9;
+  --color-line: #a6adb5;
+  --color-muted: #4a525b;
+  --color-soft: #c3c8ce;
+  --font-display: var(--font-marcellus), Georgia, serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@theme inline {
+  --color-fg: var(--fg);
+}
+
+@layer base {
+  :root {
+    /* The journey changes these two as the color of the page changes. */
+    --fg: var(--color-ink);
+    --bg: var(--color-mist);
+  }
+  html {
+    background: var(--color-mist);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--color-ink);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    @variant phone {
+      font-size: 16px;
+    }
+  }
+  img {
+    max-width: none;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 24px;
+    border-radius: 99px;
+    background: var(--color-ink);
+    color: var(--color-snow);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.5;
+    transition:
+      background-color 0.3s,
+      scale 0.3s var(--ease-out-soft);
+    &:hover {
+      background: var(--color-ink-hover);
+    }
+    &:active {
+      background: var(--color-ink-active);
+      scale: 0.97;
+    }
+    &:focus-visible {
+      outline-color: var(--color-ink);
+    }
+  }
+
+  .title {
+    font-size: min(clamp(36px, 3.61vw, 80px), 9svh);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    @variant phone {
+      font-size: clamp(30px, 9.07vw, 56px);
+      line-height: 1.12;
+    }
+  }
+
+  /* A row of labels under a line: used for the ring details and, on phones, the golds. */
+  .tabs button {
+    position: relative;
+    padding: 14px 0 8px;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.5;
+    transition: color 0.3s;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 2px;
+      background: currentColor;
+      opacity: 0.35;
+      transition: opacity 0.3s;
+    }
+    &:hover::before {
+      opacity: 0.7;
+    }
+    &[aria-pressed="true"]::before {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- navigation ---------- */
+  .nav {
+    --size: clamp(56px, 5.556vw, 112px);
+    --small: 0.3;
+    position: absolute;
+    z-index: 5;
+    inset: 0 0 auto;
+    color: var(--fg);
+    transition: color 0.4s;
+    pointer-events: none;
+    & a {
+      pointer-events: auto;
+    }
+    @media (max-width: 600px) {
+      --size: 24.4vw;
+      --small: 0.28;
+    }
+  }
+  .nav-name {
+    display: block;
+    position: relative;
+    height: 1em;
+    margin: 16px 20px 0;
+    font-family: var(--font-display);
+    font-size: var(--size);
+    line-height: 1;
+    & span {
+      position: absolute;
+      top: 0;
+      transition:
+        transform 0.7s var(--ease-out-soft),
+        clip-path 0.7s var(--ease-out-soft);
+    }
+    @media (max-width: 600px) {
+      height: 1.6em;
+      margin-top: 12px;
+      line-height: 0.8;
+    }
+  }
+  .nav-alba {
+    left: 0;
+    transform-origin: 0 0;
+  }
+  .nav-verelle {
+    right: 0;
+    transform-origin: 100% 0;
+    @media (max-width: 600px) {
+      transform: translateY(0.8em);
+    }
+  }
+  .nav-line {
+    inset-inline: 0;
+    height: 2px;
+    background: currentColor;
+    transform: translateY(0.4875em);
+    clip-path: inset(0 calc(3.65em + 32px) 0 calc(2.39em + 32px));
+    @media (max-width: 600px) {
+      transform: translateY(0.39em);
+      clip-path: inset(0 0 0 calc(2.39em + 16px));
+    }
+  }
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    margin: 0 20px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 44px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: transform 0.7s var(--ease-out-soft);
+    & a {
+      margin-right: -0.1em;
+      background: linear-gradient(currentColor, currentColor) 0 calc(50% + 11px) / 0 1px no-repeat;
+      transition: background-size 0.4s var(--ease-out-soft);
+      white-space: nowrap;
+    }
+    & a:hover {
+      background-size: 100% 1px;
+    }
+    @media (max-width: 600px) {
+      justify-content: space-between;
+      gap: 6px;
+    }
+    @media (max-width: 350px) {
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+  }
+  .small {
+    & .nav-alba {
+      transform: scale(var(--small));
+    }
+    & .nav-verelle {
+      transform: scale(var(--small));
+    }
+    & .nav-line {
+      transform: translateY(calc(0.4875em * var(--small)));
+      clip-path: inset(0 calc(3.65em * var(--small) + 16px) 0 calc(2.39em * var(--small) + 16px));
+      @media (max-width: 600px) {
+        transform: translateY(calc(0.39em * var(--small)));
+        clip-path: inset(0 calc(3.65em * var(--small) + 12px) 0 calc(2.39em * var(--small) + 12px));
+      }
+    }
+    & .nav-links {
+      transform: translateY(calc(var(--size) * (var(--small) - 1)));
+      @media (max-width: 600px) {
+        transform: translateY(calc(var(--size) * (0.8 * var(--small) - 1.6)));
+      }
+    }
+  }
+
+  /* ---------- scenes: one screen each ---------- */
+  .scene {
+    position: relative;
+    height: 100svh;
+    overflow: clip;
+  }
+  .copy {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* hero: the frame has the shape of the photo and always covers the screen */
+  .hero-frame {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100vw, 179.17svh);
+    aspect-ratio: 2752 / 1536;
+    transform: translate(-50%, -50%);
+    @variant phone {
+      top: 10.5svh;
+      width: 129.1svh;
+      transform: translateX(-50%);
+    }
+  }
+  .hero-plate,
+  .hero-plate img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-plate {
+    @variant phone {
+      inset: -14.58% auto auto 50%;
+      width: 63.59%;
+      height: 114.58%;
+      transform: translateX(-50%);
+      -webkit-mask-image: linear-gradient(#000 65%, transparent 92%);
+      mask-image: linear-gradient(#000 65%, transparent 92%);
+    }
+  }
+  .hero-ring {
+    position: absolute;
+    left: 39.68%;
+    top: 24.41%;
+    width: 20.57%;
+    & img {
+      width: 100%;
+      height: auto;
+    }
+  }
+  .hero-title {
+    position: absolute;
+    inset: 50.9% 20px auto;
+    display: flex;
+    justify-content: space-between;
+    transform: translateY(-50%);
+    font-size: min(10vw, 26svh, 14vw - 5.2svh - 8px); /* the last one keeps it clear of the ring */
+    line-height: 1;
+    letter-spacing: -0.03em;
+    & span:last-child {
+      margin-right: 0.035em;
+    }
+    @variant phone {
+      inset: auto 20px 158px;
+      display: block;
+      transform: none;
+      font-size: min(16vw, 104px);
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      & span {
+        display: block;
+      }
+    }
+  }
+  .hero-text {
+    position: absolute;
+    left: 20px;
+    bottom: 32px;
+    width: 260px;
+    @variant phone {
+      bottom: 92px;
+      width: 215px;
+    }
+  }
+  .hero-button {
+    position: absolute;
+    right: 20px;
+    bottom: 32px;
+    @variant phone {
+      inset: auto 20px 24px;
+    }
+  }
+
+  /* details */
+  .stone {
+    position: absolute;
+    inset: 0;
+    transform-origin: 67.1% 50%;
+    --sides: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
+    &.soft {
+      -webkit-mask: var(--sides), linear-gradient(transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
+      -webkit-mask-composite: source-in;
+      mask: var(--sides), linear-gradient(transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
+      mask-composite: intersect;
+    }
+    @variant phone {
+      top: 28px; /* clears the navigation */
+      bottom: auto;
+      height: 56.4svh;
+      transform-origin: 50% 50%;
+      &,
+      &.soft {
+        -webkit-mask: linear-gradient(transparent, #000 14%, #000 66%, transparent);
+        mask: linear-gradient(transparent, #000 14%, #000 66%, transparent);
+      }
+      &.soft {
+        -webkit-mask: var(--sides), linear-gradient(transparent, #000 14%, #000 66%, transparent);
+        -webkit-mask-composite: source-in;
+        mask: var(--sides), linear-gradient(transparent, #000 14%, #000 66%, transparent);
+        mask-composite: intersect;
+      }
+    }
+  }
+  .stone-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: min(0px, (100vw - 177.8svh) * 0.671) 0; /* on squarer screens the stone stays in view */
+    transform-origin: 0 0;
+    @variant phone {
+      object-position: 50%;
+      left: calc(50vw - 67.26svh);
+      width: 101.05svh;
+    }
+  }
+  .step {
+    position: absolute;
+    left: 20px;
+    top: 26.17svh;
+    @variant phone {
+      inset: auto 20px 142px;
+    }
+  }
+  .step-title {
+    margin-top: 10px;
+    font-size: min(5.556vw, 10svh);
+    line-height: 1;
+    @variant phone {
+      margin-top: 12px;
+      font-size: clamp(30px, 9.07vw, 56px);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+  }
+  .step-count {
+    @variant phone {
+      font-weight: 500;
+      line-height: 1.5;
+    }
+  }
+  .step-text {
+    width: 360px;
+    margin-top: 30px;
+    @variant phone {
+      width: auto;
+      max-width: 30em;
+      margin-top: 12px;
+      color: var(--color-soft);
+    }
+  }
+  .step-tabs {
+    position: absolute;
+    left: 20px;
+    bottom: 32px;
+    display: grid;
+    grid-template-columns: repeat(3, 112px);
+    gap: 12px;
+    @variant phone {
+      right: 20px;
+      bottom: 24px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    & button[aria-pressed="false"] {
+      color: var(--color-soft);
+    }
+  }
+
+  /* story */
+  .hand {
+    position: absolute;
+    inset: 0;
+  }
+  .hand-glow {
+    position: absolute;
+    inset: 0 -30%;
+    background: radial-gradient(
+      23.75% 62% at 56.25% 47%,
+      #3a4048,
+      rgb(58 64 72 / 0.45) 50%,
+      rgb(58 64 72 / 0)
+    );
+    @variant phone {
+      background: radial-gradient(50% 36% at 53% 36%, #3a4048, rgb(58 64 72 / 0.45) 50%, rgb(58 64 72 / 0));
+    }
+  }
+  .hand-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: min(0px, (100vw - 177.8svh) * 0.5) 50%;
+    @variant phone {
+      object-position: 50%;
+      inset: 0 auto auto calc(50vw - 62.1svh);
+      width: 117.15svh;
+      height: 65.4svh;
+    }
+  }
+  .hand-day {
+    opacity: 0;
+  }
+  .story-copy {
+    position: absolute;
+    left: 20px;
+    bottom: 24px;
+    @variant phone {
+      right: 20px;
+      bottom: 20px;
+    }
+  }
+  .story-text {
+    width: 280px;
+    margin: 24px 0 32px;
+    @variant phone {
+      width: auto;
+      margin: 12px 0 34px;
+    }
+  }
+  .switch {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 96px 96px;
+    padding: 3px;
+    border: 1px solid currentColor;
+    border-radius: 99px;
+    & button {
+      position: relative;
+      height: 44px;
+      border-radius: 99px;
+      font-size: 16px;
+      font-weight: 500;
+      transition: color 0.4s;
+    }
+    & button[aria-pressed="true"] {
+      color: var(--bg);
+    }
+    & button:focus-visible {
+      outline-color: var(--fg);
+      outline-offset: 6px;
+    }
+  }
+  .switch-thumb {
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    width: 96px;
+    border-radius: 99px;
+    background: var(--fg);
+    transition:
+      transform 0.5s var(--ease-out-soft),
+      background-color 0.4s;
+    .switch:has(button:last-child[aria-pressed="true"]) & {
+      transform: translateX(96px);
+    }
+  }
+
+  /* colors: the CSS shows yellow gold in front; the journey turns the table */
+  #colors {
+    --ring: min(70.25svh, 42vw);
+    --side: 31.94vw;
+    @variant phone {
+      --ring: min(59.4svh, 123.5vw);
+      --side: 66vw;
+    }
+  }
+  .colors-title {
+    position: absolute;
+    inset: 5.93svh 0 auto;
+    text-align: center;
+    @variant phone {
+      inset: 96px 20px auto;
+      text-align: left;
+    }
+  }
+  .gold {
+    position: absolute;
+    left: 50%;
+    top: 54.88svh;
+    height: var(--ring);
+    aspect-ratio: 718 / 941;
+    transform: translate(-50%, -50%);
+    & img {
+      width: 100%;
+      height: 100%;
+    }
+    @variant phone {
+      left: 45.9vw;
+      top: 51svh;
+    }
+  }
+  .gold-0 {
+    transform: translate(calc(-50% - var(--side)), calc(-50% - 1.96svh)) scale(0.628);
+    @variant phone {
+      opacity: 0;
+    }
+  }
+  .gold-1 {
+    z-index: 1;
+  }
+  .gold-2 {
+    transform: translate(calc(-50% + var(--side)), calc(-50% - 1.96svh)) scale(0.628);
+  }
+  .gold-fade {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: calc(54.88svh + var(--ring) * 0.2944);
+    width: calc(var(--ring) * 0.8436);
+    height: calc(var(--ring) * 0.2285);
+    transform: translateX(-50%);
+    background: linear-gradient(rgb(228 231 234 / 0), var(--color-mist) 60%);
+    pointer-events: none;
+    @variant phone {
+      top: calc(51svh + var(--ring) * 0.3);
+      width: 100%;
+    }
+  }
+  .gold-names {
+    position: absolute;
+    z-index: 3;
+    inset: auto 0 119px;
+    height: 35px;
+    text-align: center;
+    font-size: 28px;
+    line-height: 35px;
+    pointer-events: none;
+    @variant phone {
+      inset: auto 20px 174px;
+      height: 30px;
+      text-align: left;
+      font-size: 24px;
+      line-height: 30px;
+    }
+  }
+  .gold-name {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+  .gold-name-1 {
+    opacity: 1;
+  }
+  .gold-tabs {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    pointer-events: none;
+    @variant phone {
+      inset: auto 20px 110px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      pointer-events: auto;
+    }
+  }
+  .gold-tab {
+    color: var(--color-muted);
+    @variant phone {
+      &[aria-pressed="true"] {
+        color: var(--color-ink);
+      }
+    }
+    @media (min-width: 761px) and (orientation: landscape), (min-width: 1101px) {
+      /* On wide screens each name stands under its ring. */
+      .tabs & {
+        position: absolute;
+        left: 50%;
+        top: calc(54.88svh + var(--ring) * 0.333);
+        margin: -22px 0 0 -100px;
+        width: 200px;
+        height: 44px;
+        padding: 0;
+        border-radius: 99px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 400;
+        pointer-events: auto;
+        &::before {
+          display: none;
+        }
+        &:hover {
+          color: var(--color-ink);
+        }
+        &[aria-pressed="true"] {
+          top: auto;
+          bottom: 114.5px;
+          color: transparent;
+          outline-color: var(--color-ink);
+        }
+      }
+      .tabs &.gold-tab-0 {
+        transform: translateX(calc(var(--side) * -1));
+      }
+      .tabs &.gold-tab-2 {
+        transform: translateX(var(--side));
+      }
+    }
+  }
+  .gold-button {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    bottom: 40px;
+    translate: -50% 0;
+    white-space: nowrap;
+    @variant phone {
+      inset: auto 20px 24px;
+      translate: none;
+    }
+  }
+
+  /* ---------- without the journey: sections stack, nothing is hidden ---------- */
+  html:not(.motion) {
+    & #details {
+      height: auto;
+      min-height: 100svh;
+      padding-bottom: 80px;
+      & .stone {
+        height: 100svh;
+        bottom: auto;
+        @variant phone {
+          height: 56.4svh;
+        }
+      }
+      & .copy {
+        position: relative;
+        display: grid;
+        gap: 80px;
+        padding: 26svh 20px 0;
+        @variant phone {
+          padding-top: 60svh;
+        }
+      }
+      & .step {
+        position: static;
+        min-height: 60svh;
+      }
+      & .step:nth-of-type(n + 2) {
+        min-height: 0;
+      }
+    }
+    & #story {
+      --fg: var(--color-snow);
+      --bg: var(--color-ink);
+      color: var(--fg);
+    }
+    & .step-tabs,
+    & .switch,
+    & .run,
+    & .wash {
+      display: none;
+    }
+  }
+
+  /* ---------- the journey: scenes share one fixed stage ---------- */
+  html.motion {
+    & .nav {
+      position: fixed;
+    }
+    & .stage {
+      position: fixed;
+      inset: 0 0 auto;
+      height: 100lvh;
+      overflow: clip;
+      background: var(--color-mist);
+    }
+    & .wash {
+      position: absolute;
+      inset: 0;
+    }
+    & .scene {
+      position: absolute;
+      inset: 0 0 auto;
+      background: none !important; /* the wash behind the scenes gives the color */
+      pointer-events: none;
+    }
+    & .late .copy {
+      opacity: 0;
+    }
+    & .step + .step {
+      opacity: 0;
+    }
+    & .run {
+      height: 990svh; /* AT.end in lib/content.ts, plus one screen */
+    }
+    &:not(.ready) .late {
+      display: none;
+    }
+    & .live :is(a, button) {
+      pointer-events: auto;
+    }
+    & .copy:not(.live) :is(a, button) {
+      pointer-events: none;
+    }
+    & :is(.copy, .hero-plate, .hero-ring, .stone, .stone-photo, .hand, .gold) {
+      will-change: transform, opacity;
+    }
+  }
+
+  /* short phones */
+  @media (max-width: 600px) and (max-height: 640px) and (orientation: portrait) {
+    .nav {
+      --size: 19vw;
+    }
+    .hero-frame {
+      top: 9svh;
+      width: 112svh;
+    }
+    .hero-title {
+      bottom: 138px;
+      font-size: 42px;
+    }
+    .hero-text {
+      bottom: 84px;
+    }
+    .step {
+      bottom: 98px;
+    }
+    .step-count {
+      display: none;
+    }
+    .step-tabs {
+      bottom: 12px;
+    }
+    .step-title,
+    .colors-title {
+      font-size: 28px;
+    }
+    .colors-title {
+      top: 84px;
+    }
+    #colors {
+      --ring: 46svh;
+    }
+    .gold {
+      top: 47svh;
+    }
+    .gold-fade {
+      top: calc(47svh + var(--ring) * 0.3);
+    }
+  }
+
+  /* low, wide windows and phones on their side */
+  @media (max-height: 520px) and (orientation: landscape) {
+    body {
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    .nav {
+      --size: 56px;
+      --small: 0.4;
+    }
+    .step {
+      top: 92px;
+    }
+    .step-count {
+      display: none;
+    }
+    .step-text {
+      margin-top: 12px;
+    }
+    .step-tabs {
+      bottom: 12px;
+    }
+    .story-text {
+      margin: 10px 0 14px;
+    }
+    .gold-names {
+      bottom: 66px;
+      font-size: 20px;
+    }
+    .gold-button {
+      bottom: 12px;
+    }
+    .colors-title {
+      top: 40px;
+      font-size: 28px;
+    }
+    #colors {
+      --ring: 56svh;
+    }
+    .gold,
+    .gold-fade {
+      margin-top: -2svh;
+    }
+    .gold-tab[aria-pressed="true"] {
+      margin-bottom: -50px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "hero-plate": {
+    "width": 2752,
+    "height": 1536,
+    "avif": "/img/hero-plate-1440.b5a263f7.avif 1440w, /img/hero-plate-2048.ac720052.avif 2048w, /img/hero-plate-2752.e7138235.avif 2752w",
+    "webp": "/img/hero-plate-1440.4b246d78.webp 1440w, /img/hero-plate-2048.292843a4.webp 2048w, /img/hero-plate-2752.c85f1ca9.webp 2752w",
+    "src": "/img/hero-plate-2752.c85f1ca9.webp"
+  },
+  "hero-plate-phone": {
+    "width": 1750,
+    "height": 1760,
+    "avif": "/img/hero-plate-phone-640.f13f8434.avif 640w, /img/hero-plate-phone-960.f61c27e9.avif 960w, /img/hero-plate-phone-1400.689d0fb3.avif 1400w",
+    "webp": "/img/hero-plate-phone-640.d4fab3ca.webp 640w, /img/hero-plate-phone-960.b88862db.webp 960w, /img/hero-plate-phone-1400.f28767cc.webp 1400w",
+    "src": "/img/hero-plate-phone-1400.f28767cc.webp"
+  },
+  "hero-ring": {
+    "width": 566,
+    "height": 739,
+    "avif": "/img/hero-ring-280.56928a9e.avif 280w, /img/hero-ring-420.653d5f76.avif 420w, /img/hero-ring-566.88826421.avif 566w",
+    "webp": "/img/hero-ring-280.d52505d4.webp 280w, /img/hero-ring-420.60fd960e.webp 420w, /img/hero-ring-566.30dfa70d.webp 566w",
+    "src": "/img/hero-ring-566.30dfa70d.webp"
+  },
+  "details-stone": {
+    "width": 2752,
+    "height": 1536,
+    "avif": "/img/details-stone-1200.72e6177c.avif 1200w, /img/details-stone-2048.4857df7b.avif 2048w, /img/details-stone-2752.57aa23be.avif 2752w",
+    "webp": "/img/details-stone-1200.0ccc7d96.webp 1200w, /img/details-stone-2048.826aa919.webp 2048w, /img/details-stone-2752.e7642da2.webp 2752w",
+    "src": "/img/details-stone-2752.e7642da2.webp"
+  },
+  "hand-night": {
+    "width": 2752,
+    "height": 1536,
+    "avif": "/img/hand-night-1200.4245a22f.avif 1200w, /img/hand-night-2048.f0b9491a.avif 2048w, /img/hand-night-2752.0d951fe2.avif 2752w",
+    "webp": "/img/hand-night-1200.4b442c49.webp 1200w, /img/hand-night-2048.77c662da.webp 2048w, /img/hand-night-2752.69fb2e2c.webp 2752w",
+    "src": "/img/hand-night-2752.69fb2e2c.webp"
+  },
+  "hand-day": {
+    "width": 2752,
+    "height": 1536,
+    "avif": "/img/hand-day-1200.26b1a916.avif 1200w, /img/hand-day-2048.0db57e03.avif 2048w, /img/hand-day-2752.895390c0.avif 2752w",
+    "webp": "/img/hand-day-1200.c292c3fe.webp 1200w, /img/hand-day-2048.381e929f.webp 2048w, /img/hand-day-2752.5f7d1e0a.webp 2752w",
+    "src": "/img/hand-day-2752.5f7d1e0a.webp"
+  },
+  "gold-white": {
+    "width": 718,
+    "height": 941,
+    "avif": "/img/gold-white-480.ae836eb5.avif 480w, /img/gold-white-718.12a5e13c.avif 718w",
+    "webp": "/img/gold-white-480.3b2d9e6c.webp 480w, /img/gold-white-718.c6c633fc.webp 718w",
+    "src": "/img/gold-white-718.c6c633fc.webp"
+  },
+  "gold-yellow": {
+    "width": 718,
+    "height": 941,
+    "avif": "/img/gold-yellow-480.feea74e6.avif 480w, /img/gold-yellow-718.4f5ed1e7.avif 718w",
+    "webp": "/img/gold-yellow-480.973b771b.webp 480w, /img/gold-yellow-718.d5987412.webp 718w",
+    "src": "/img/gold-yellow-718.d5987412.webp"
+  },
+  "gold-rose": {
+    "width": 718,
+    "height": 941,
+    "avif": "/img/gold-rose-480.81c68359.avif 480w, /img/gold-rose-718.2da21590.avif 718w",
+    "webp": "/img/gold-rose-480.213c11b3.webp 480w, /img/gold-rose-718.432687af.webp 718w",
+    "src": "/img/gold-rose-718.432687af.webp"
+  }
+}
