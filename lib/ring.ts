@@ -23,14 +23,18 @@ export function ringPlayer(canvas: HTMLCanvasElement, onReady: () => void, signa
   let drawn = "";
   let shown = Infinity; // the picture on the canvas
   let started = false;
+  let hurry = false; // once the visitor scrolls
 
   async function load() {
     const queue = [...order];
+    addEventListener("scroll", () => (hurry = true), { once: true, signal, passive: true });
+    hurry ||= scrollY > 0;
     const worker = async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
         try {
           const answer = await fetch(`${frames.base}/${size}-${String(i).padStart(3, "0")}.webp`, { signal });
           if (!answer.ok) continue;
+          if (!hurry) await new Promise((next) => setTimeout(next, 60)); // no rush while the page is at rest
           files[i] = await answer.blob();
           previews[i] = await createImageBitmap(files[i]!, { resizeWidth: PREVIEW, resizeHeight: PREVIEW, resizeQuality: "medium" });
           prepare();
