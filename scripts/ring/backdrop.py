@@ -1,7 +1,4 @@
-"""Puts the ring being made in the dark: python backdrop.py (reads WORK, writes art/making-*.png)
-
-The two pictures behind the words are black and white; the finished ring beside them is the first in gold.
-"""
+"""Puts the finished ring in the dark: python backdrop.py (reads WORK, writes art/making-ring.png)"""
 import os
 
 import cv2
@@ -12,8 +9,6 @@ WORK = os.environ.get("WORK", "/tmp/mk/")
 INK, MIST = np.array([38, 33, 29]) / 255, np.array([234, 231, 228]) / 255  # blue, green, red
 # name, cut-out, width, height, the ring's middle, its size, how much of its foot is lost in the dark, in color
 PICTURES = [
-    ("band", "band", 2880, 1620, (0.60, 0.70), 0.86, 0.6, False),
-    ("set", "set", 2880, 1620, (0.62, 0.92), 0.92, 0.6, False),
     ("ring", "finished", 1920, 2160, (0.50, 0.57), 0.70, 0.25, True),
 ]
 

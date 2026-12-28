@@ -5,8 +5,8 @@ import { Picture } from "./Picture";
 export function Statement() {
   return (
     <section id="statement" className="scene late bg-mist text-ink" data-at={AT.statement}>
-      {(["making-band", "making-set"] as const).map((name) => (
-        <Picture key={name} name={name} sizes="max(100vw, 178svh)" alt="" className="making" />
+      {(["making-hammer", "making-vise"] as const).map((name) => (
+        <Picture key={name} name={name} sizes="max(100vw, 178svh)" alt="" className={`making ${name}`} />
       ))}
       <canvas className="beams" aria-hidden="true" />
       <div className="view">

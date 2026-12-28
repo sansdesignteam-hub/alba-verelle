@@ -765,7 +765,10 @@
     }
   }
   .making img {
-    object-position: 62% 50%;
+    object-position: 61% 50%;
+  }
+  .making-vise img {
+    object-position: 55% 50%;
   }
   .view-photo {
     & img {

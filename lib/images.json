@@ -104,19 +104,19 @@
     "webp": "/img/cloth-day-1200.f0264567.webp 1200w, /img/cloth-day-2400.4107da96.webp 2400w",
     "src": "/img/cloth-day-2400.4107da96.webp"
   },
-  "making-band": {
+  "making-hammer": {
     "width": 2880,
     "height": 1620,
-    "avif": "/img/making-band-1200.abf57050.avif 1200w, /img/making-band-1920.3639ea0d.avif 1920w, /img/making-band-2880.68f21df1.avif 2880w",
-    "webp": "/img/making-band-1200.7d25b74f.webp 1200w, /img/making-band-1920.3860f526.webp 1920w, /img/making-band-2880.9e41b2f9.webp 2880w",
-    "src": "/img/making-band-2880.9e41b2f9.webp"
+    "avif": "/img/making-hammer-1200.35fc3562.avif 1200w, /img/making-hammer-1920.261d3e44.avif 1920w, /img/making-hammer-2880.391483ac.avif 2880w",
+    "webp": "/img/making-hammer-1200.f39d561b.webp 1200w, /img/making-hammer-1920.5075ee72.webp 1920w, /img/making-hammer-2880.74023c8f.webp 2880w",
+    "src": "/img/making-hammer-2880.74023c8f.webp"
   },
-  "making-set": {
+  "making-vise": {
     "width": 2880,
     "height": 1620,
-    "avif": "/img/making-set-1200.057d6bc3.avif 1200w, /img/making-set-1920.9a22692e.avif 1920w, /img/making-set-2880.fd47ea0f.avif 2880w",
-    "webp": "/img/making-set-1200.639e96ef.webp 1200w, /img/making-set-1920.cb1963b9.webp 1920w, /img/making-set-2880.13daec59.webp 2880w",
-    "src": "/img/making-set-2880.13daec59.webp"
+    "avif": "/img/making-vise-1200.f36efc03.avif 1200w, /img/making-vise-1920.5644e7c0.avif 1920w, /img/making-vise-2880.749fbd1e.avif 2880w",
+    "webp": "/img/making-vise-1200.6a36025d.webp 1200w, /img/making-vise-1920.942bb81c.webp 1920w, /img/making-vise-2880.5cd14b7a.webp 2880w",
+    "src": "/img/making-vise-2880.5cd14b7a.webp"
   },
   "making-ring": {
     "width": 1920,
