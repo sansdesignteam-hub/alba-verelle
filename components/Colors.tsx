@@ -5,7 +5,9 @@ export function Colors() {
   return (
     <section id="colors" className="scene late bg-mist text-ink" data-at={AT.white}>
       <div className="copy" data-copy>
-        <h2 className="title colors-title font-display">Pick your gold</h2>
+        <h2 className="title colors-title font-display">
+          Pick <span className="flourish">y</span>our gold
+        </h2>
         {golds.map((gold, i) => (
           <Picture
             key={gold.name}
@@ -15,7 +17,6 @@ export function Colors() {
             className={`gold gold-${i}`}
           />
         ))}
-        <div className="gold-fade" />
         <p className="gold-names font-display" aria-hidden="true">
           {golds.map((gold, i) => (
             <span key={gold.name} className={`gold-name gold-name-${i}`}>{gold.name}</span>

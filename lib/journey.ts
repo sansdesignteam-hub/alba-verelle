@@ -104,10 +104,12 @@ export function startJourney() {
 
   const el = {
     wash: get("#wash"),
+    clothNight: get(".cloth-night"),
+    clothDay: get(".cloth-day"),
     plate: get(".hero-plate"),
     ring: get(".hero-ring"),
     hero: get("#top .copy"),
-    title: all("#top .hero-title span"),
+    title: all("#top .hero-title > span"),
     shade: get<HTMLCanvasElement>(".shade"),
     spotlight: get<HTMLCanvasElement>(".spotlight"),
     glint: get(".glint"),
@@ -324,14 +326,14 @@ export function startJourney() {
     // Until the first frames are in, the hero picture and the close-ups stand in for the turn.
     const heroRing = drawn ? (v < 0.1 ? 1 : 0) : 1 - ease(v, 0.2, 0.6);
     show(el.ring, heroRing, still ? "none" : move(px * 5, py * 3));
-    const drift = still ? 0 : (5 + 3 * ease(v, 0.1, 0.78)) * (1 - ease(v, 3.4, 4.02));
+    const lag = still ? 0 : (5 + 3 * ease(v, 0.1, 0.78)) * (1 - ease(v, 3.4, 4.02));
     const roll = still ? 0 : (PHOTO.turn[0] + tip.angle) * ease(v, 3.4, 4.02);
     show(
       el.traveller,
       still || !drawn ? visit(v, 0.7, 1, 3.4, 3.75) : v < 0.1 || onHand ? 0 : 1,
       `${move(
-        spot[0] - box / 2 + px * drift,
-        spot[1] - box / 2 + py * drift * 0.6,
+        spot[0] - box / 2 + px * lag,
+        spot[1] - box / 2 + py * lag * 0.6,
         (spot[2] * swoop * MM) / box,
       )} rotate(${roll.toFixed(2)}deg)`,
     );
@@ -352,6 +354,15 @@ export function startJourney() {
       ];
     } else if (!onHand) gem = [spot[0], spot[1] - (v < 1.6 ? 4.27 : 3) * spot[2] * swoop];
     paintWash(v, gem);
+
+    // The silk follows the scroll a little slower than everything in front of it
+    const drape = still ? "none" : move(0, (5 - v) * 0.0075 * H);
+    show(
+      el.clothNight,
+      ease(v, 3.3, 3.9) * (1 - ease(v, DAWN.from, DAWN.to - 0.3)),
+      drape,
+    );
+    show(el.clothDay, ease(v, DAWN.from + 0.2, DAWN.to + 0.1), drape);
 
     // The room goes dark around the ring, and the light opens again from it once it sits on the finger.
     closeIn(v, gem);

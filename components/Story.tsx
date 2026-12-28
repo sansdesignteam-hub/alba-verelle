@@ -44,7 +44,7 @@ export function Story() {
           <h2 className="title font-display">
             It changes with
             <br />
-            your day
+            your da<span className="flourish">y</span>
           </h2>
           <p className="story-text">
             Soft in morning light, <br className="hidden phone:inline" />

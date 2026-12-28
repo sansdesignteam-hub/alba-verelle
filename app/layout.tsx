@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope, Marcellus } from "next/font/google";
+import { Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const marcellus = Marcellus({ weight: "400", subsets: ["latin"], display: "swap", variable: "--font-marcellus" });
+// Only the capitals, and the three letters written by hand: see scripts/fonts/subset.py
+const serif = localFont({ src: "./fonts/playfair-caps.woff2", weight: "400", display: "swap", variable: "--font-serif" });
+const script = localFont({ src: "./fonts/mea-culpa.woff2", weight: "400", display: "swap", variable: "--font-script" });
 const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-manrope" });
 
 const title = "ALBA VERELLE, a gold ring cut for the light";
@@ -28,7 +31,7 @@ const boot = `(function(d){var c=d.documentElement.classList;c.add("motion");add
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${marcellus.variable} ${manrope.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${serif.variable} ${script.variable} ${manrope.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>

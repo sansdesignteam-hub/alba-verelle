@@ -16,7 +16,7 @@
   --color-line: #a6adb5;
   --color-muted: #4a525b;
   --color-soft: #c3c8ce;
-  --font-display: var(--font-marcellus), Georgia, serif;
+  --font-display: var(--font-serif), Didot, Georgia, serif;
   --font-sans: var(--font-manrope), system-ui, sans-serif;
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -102,10 +102,20 @@
     }
   }
 
+  .font-display {
+    text-transform: uppercase;
+  }
+  /* One letter of a heading, written by hand. It takes no extra height. */
+  .flourish {
+    font-family: var(--font-script), cursive;
+    line-height: 0;
+    letter-spacing: 0;
+  }
+
   .title {
-    font-size: min(clamp(36px, 3.61vw, 80px), 9svh);
-    line-height: 1.1;
-    letter-spacing: -0.01em;
+    font-size: min(clamp(38px, 4vw, 88px), 9.6svh);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
     @variant phone {
       font-size: clamp(30px, 9.07vw, 56px);
       line-height: 1.12;
@@ -283,10 +293,10 @@
     display: flex;
     justify-content: space-between;
     transform: translateY(-50%);
-    font-size: min(10vw, 26svh, 14vw - 5.2svh - var(--gutter) * 0.28 - 2.4px); /* the last one keeps it clear of the ring */
+    font-size: min(9.6vw, 25svh, 12vw - 4.45svh - var(--gutter) * 0.24 - 2px); /* the last one keeps it clear of the ring */
     line-height: 1;
     letter-spacing: -0.03em;
-    & span:last-child {
+    & > span:last-child {
       margin-right: 0.035em;
     }
     @variant phone {
@@ -296,7 +306,7 @@
       font-size: min(16vw, 104px);
       line-height: 1.08;
       letter-spacing: -0.015em;
-      & span {
+      & > span {
         display: block;
       }
     }
@@ -368,8 +378,9 @@
   }
   .step-title {
     margin-top: 10px;
-    font-size: min(5.556vw, 10svh);
-    line-height: 1;
+    font-size: min(5vw, 10svh);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
     @variant phone {
       margin-top: 12px;
       font-size: clamp(30px, 9.07vw, 56px);
@@ -583,6 +594,7 @@
     & img {
       width: 100%;
       height: 100%;
+      mask: linear-gradient(#000 75%, transparent 87%); /* the lower end melts into the cloth */
     }
     @variant phone {
       left: 45.9vw;
@@ -600,21 +612,6 @@
   }
   .gold-2 {
     transform: translate(calc(-50% + var(--side)), calc(-50% - 1.96svh)) scale(0.628);
-  }
-  .gold-fade {
-    position: absolute;
-    z-index: 2;
-    left: 50%;
-    top: calc(54.88svh + var(--ring) * 0.2944);
-    width: calc(var(--ring) * 0.8436);
-    height: calc(var(--ring) * 0.2285);
-    transform: translateX(-50%);
-    background: linear-gradient(rgb(228 231 234 / 0), var(--color-mist) 60%);
-    pointer-events: none;
-    @variant phone {
-      top: calc(51svh - var(--dock) * 0.6 + var(--ring) * 0.3);
-      width: 100%;
-    }
   }
   .gold-names {
     position: absolute;
@@ -744,7 +741,8 @@
     & .shade,
     & .spotlight,
     & .glint,
-    & .wash {
+    & .wash,
+    & .cloth {
       display: none;
     }
   }
@@ -765,6 +763,17 @@
       position: absolute;
       inset: 0;
     }
+    & .cloth {
+      position: absolute;
+      inset: -4%;
+      opacity: 0;
+      will-change: transform, opacity;
+      & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
     & .scene {
       position: absolute;
       inset: 0 0 auto;
@@ -780,7 +789,7 @@
     & .run {
       height: 1070svh; /* AT.end in lib/content.ts, plus one screen */
     }
-    &:not(.ready) .late {
+    &:not(.ready) :is(.late, .cloth) {
       display: none;
     }
     & .live :is(a, button) {
@@ -897,9 +906,6 @@
     .gold {
       top: 43svh;
     }
-    .gold-fade {
-      top: calc(43svh + var(--ring) * 0.3);
-    }
   }
 
   /* low, wide windows and phones on their side */
@@ -937,8 +943,7 @@
     #colors {
       --ring: 56svh;
     }
-    .gold,
-    .gold-fade {
+    .gold {
       margin-top: -2svh;
     }
     .gold-tab[aria-pressed="true"] {

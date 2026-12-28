@@ -72,9 +72,9 @@
   "hand-night": {
     "width": 2400,
     "height": 3000,
-    "avif": "/img/hand-night-800.efb131c4.avif 800w, /img/hand-night-1200.095ccdf3.avif 1200w, /img/hand-night-1600.76e197c2.avif 1600w, /img/hand-night-2400.3d2a07c6.avif 2400w",
-    "webp": "/img/hand-night-800.d2265efa.webp 800w, /img/hand-night-1200.ef73ab98.webp 1200w, /img/hand-night-1600.1aba2c96.webp 1600w, /img/hand-night-2400.94cbfbc8.webp 2400w",
-    "src": "/img/hand-night-2400.94cbfbc8.webp"
+    "avif": "/img/hand-night-800.19c3541a.avif 800w, /img/hand-night-1200.e93cebac.avif 1200w, /img/hand-night-1600.30a7e264.avif 1600w, /img/hand-night-2400.2c9a364d.avif 2400w",
+    "webp": "/img/hand-night-800.cd85bb7c.webp 800w, /img/hand-night-1200.10d849db.webp 1200w, /img/hand-night-1600.77a69803.webp 1600w, /img/hand-night-2400.cd12b0da.webp 2400w",
+    "src": "/img/hand-night-2400.cd12b0da.webp"
   },
   "hand-day": {
     "width": 2400,
@@ -82,6 +82,20 @@
     "avif": "/img/hand-day-800.319acf0f.avif 800w, /img/hand-day-1200.8c82f29e.avif 1200w, /img/hand-day-1600.1e647d1a.avif 1600w, /img/hand-day-2400.2d9dfa3f.avif 2400w",
     "webp": "/img/hand-day-800.6cc4a723.webp 800w, /img/hand-day-1200.827f8e86.webp 1200w, /img/hand-day-1600.7d23311f.webp 1600w, /img/hand-day-2400.b15a98bb.webp 2400w",
     "src": "/img/hand-day-2400.b15a98bb.webp"
+  },
+  "cloth-night": {
+    "width": 2400,
+    "height": 1500,
+    "avif": "/img/cloth-night-1200.7d444eec.avif 1200w, /img/cloth-night-2400.4b80e384.avif 2400w",
+    "webp": "/img/cloth-night-1200.9149d3c3.webp 1200w, /img/cloth-night-2400.7e334898.webp 2400w",
+    "src": "/img/cloth-night-2400.7e334898.webp"
+  },
+  "cloth-day": {
+    "width": 2400,
+    "height": 1500,
+    "avif": "/img/cloth-day-1200.50a85d39.avif 1200w, /img/cloth-day-2400.285e5b3a.avif 2400w",
+    "webp": "/img/cloth-day-1200.f0264567.webp 1200w, /img/cloth-day-2400.4107da96.webp 2400w",
+    "src": "/img/cloth-day-2400.4107da96.webp"
   },
   "gold-white": {
     "width": 1077,

@@ -16,6 +16,8 @@ const jobs = [
   { name: "ring-shadow", file: "ring-shadow.png", widths: [240, 480], quality: 70 },
   { name: "hand-night", file: "hand-night.png", widths: [800, 1200, 1600, 2400], quality: 80 },
   { name: "hand-day", file: "hand-day.png", widths: [800, 1200, 1600, 2400], quality: 80 },
+  { name: "cloth-night", file: "cloth-night.png", widths: [1200, 2400], quality: 52 },
+  { name: "cloth-day", file: "cloth-day.png", widths: [1200, 2400], quality: 52 },
   { name: "gold-white", file: "gold-white.png", widths: [480, 760, 1077], quality: 72 },
   { name: "gold-yellow", file: "gold-yellow.png", widths: [480, 760, 1077], quality: 72 },
   { name: "gold-rose", file: "gold-rose.png", widths: [480, 760, 1077], quality: 72 },

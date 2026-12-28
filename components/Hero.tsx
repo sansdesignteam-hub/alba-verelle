@@ -23,7 +23,9 @@ export function Hero() {
       </div>
       <div className="copy" data-copy>
         <h1 className="hero-title font-display">
-          <span>Cut for</span> <span>the light</span>
+          <span>
+            Cut fo<span className="flourish">r</span>
+          </span> <span>the light</span>
         </h1>
         <p className="hero-text">One gold ring with one emerald-cut stone.</p>
         <a className="button hero-button" href="#details" data-to={AT.stone}>
