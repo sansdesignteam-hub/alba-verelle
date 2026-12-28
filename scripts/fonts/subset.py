@@ -23,4 +23,4 @@ def save(font, text, name):
 serif = TTFont(f"{modules}/@fontsource-variable/playfair/files/playfair-latin-standard-normal.woff2")
 serif = instantiateVariableFont(serif, {"wdth": 87.5, "wght": 380, "opsz": (12, 1200)})  # narrow, with hairlines at large sizes
 save(serif, " ABCDEFGHIJKLMNOPQRSTUVWXYZ.,&-0123456789'’", "playfair-caps")
-save(TTFont(f"{modules}/@fontsource/mea-culpa/files/mea-culpa-latin-400-normal.woff2"), "RYGr", "mea-culpa")
+save(TTFont(f"{modules}/@fontsource/mea-culpa/files/mea-culpa-latin-400-normal.woff2"), "RYG", "mea-culpa")

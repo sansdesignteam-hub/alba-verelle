@@ -14,7 +14,6 @@ npm run build && npm start
 
 - `lib/content.ts`: the copy, and `AT`, the place of each view in screens of scroll.
 - `lib/journey.ts`: the motion. One scrubbed number (`state.v`) drives every scene, so any scroll position always gives the same picture.
-- `lib/ending.ts`: the last three scenes. One ring, then one name, cut into strips that never quite line up.
 - `lib/ring.ts`: plays the turning ring, picture by picture, on one canvas. It travels from the hero to the fingertip; from there the ring is part of the hand photo (`components/Story.tsx`), with `public/masks` putting the band around the finger.
 - `components/Nav.tsx`: one row on wide screens. On phones the links sit at the bottom; `--bar` and `--dock` in `app/globals.css` are the heights the layout keeps free.
 - `components/`: one file per scene.

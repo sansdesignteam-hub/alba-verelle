@@ -30,9 +30,9 @@
   "ring-hero": {
     "width": 2880,
     "height": 2880,
-    "avif": "/img/ring-hero-440.e20f5a2a.avif 440w, /img/ring-hero-660.db1a4192.avif 660w, /img/ring-hero-900.5c9cfe89.avif 900w, /img/ring-hero-1400.53ebd300.avif 1400w, /img/ring-hero-2000.4bd01158.avif 2000w",
-    "webp": "/img/ring-hero-440.97b679fb.webp 440w, /img/ring-hero-660.63d95e85.webp 660w, /img/ring-hero-900.7328870d.webp 900w, /img/ring-hero-1400.e127ae33.webp 1400w, /img/ring-hero-2000.dbc7475d.webp 2000w",
-    "src": "/img/ring-hero-2000.dbc7475d.webp"
+    "avif": "/img/ring-hero-440.e20f5a2a.avif 440w, /img/ring-hero-660.db1a4192.avif 660w, /img/ring-hero-900.5c9cfe89.avif 900w, /img/ring-hero-1400.53ebd300.avif 1400w",
+    "webp": "/img/ring-hero-440.97b679fb.webp 440w, /img/ring-hero-660.63d95e85.webp 660w, /img/ring-hero-900.7328870d.webp 900w, /img/ring-hero-1400.e127ae33.webp 1400w",
+    "src": "/img/ring-hero-1400.e127ae33.webp"
   },
   "ring-stone": {
     "width": 2880,
