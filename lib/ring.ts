@@ -21,6 +21,7 @@ export function ringPlayer(canvas: HTMLCanvasElement, onReady: () => void, signa
   let current = 0;
   let direction = 1;
   let drawn = "";
+  let shown = Infinity; // the picture on the canvas
   let started = false;
 
   async function load() {
@@ -33,7 +34,7 @@ export function ringPlayer(canvas: HTMLCanvasElement, onReady: () => void, signa
           files[i] = await answer.blob();
           previews[i] = await createImageBitmap(files[i]!, { resizeWidth: PREVIEW, resizeHeight: PREVIEW, resizeQuality: "medium" });
           prepare();
-          onReady();
+          if (!drawn || Math.abs(i - current) < Math.abs(shown - current)) onReady(); // only when it is a better match
         } catch {
           // A missing picture is fine: the nearest one stands in for it.
         }
@@ -100,6 +101,7 @@ export function ringPlayer(canvas: HTMLCanvasElement, onReady: () => void, signa
         context.clearRect(0, 0, size, size);
         context.drawImage(pick.bitmap, 0, 0, size, size);
         drawn = key;
+        shown = pick.i;
       }
       return true;
     },
