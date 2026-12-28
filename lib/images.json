@@ -63,18 +63,18 @@
     "src": "/img/ring-shadow-480.1fbc25e0.webp"
   },
   "hand-night": {
-    "width": 5504,
-    "height": 3072,
-    "avif": "/img/hand-night-1200.73999bd0.avif 1200w, /img/hand-night-2048.7b4c499e.avif 2048w, /img/hand-night-2752.d4af40c3.avif 2752w, /img/hand-night-4128.6a9ec5b6.avif 4128w, /img/hand-night-5504.78ab7362.avif 5504w",
-    "webp": "/img/hand-night-1200.d2141c2f.webp 1200w, /img/hand-night-2048.b1ba68b5.webp 2048w, /img/hand-night-2752.94f28d9e.webp 2752w, /img/hand-night-4128.71d30baa.webp 4128w, /img/hand-night-5504.d94c355d.webp 5504w",
-    "src": "/img/hand-night-5504.d94c355d.webp"
+    "width": 2400,
+    "height": 3000,
+    "avif": "/img/hand-night-800.23b2c83c.avif 800w, /img/hand-night-1200.6a688a2f.avif 1200w, /img/hand-night-1600.5510bca1.avif 1600w, /img/hand-night-2400.7fba32fa.avif 2400w",
+    "webp": "/img/hand-night-800.50ee8abe.webp 800w, /img/hand-night-1200.d378b242.webp 1200w, /img/hand-night-1600.f3cba790.webp 1600w, /img/hand-night-2400.13a94e93.webp 2400w",
+    "src": "/img/hand-night-2400.13a94e93.webp"
   },
   "hand-day": {
-    "width": 5504,
-    "height": 3072,
-    "avif": "/img/hand-day-1200.f94d2b82.avif 1200w, /img/hand-day-2048.3f9f6819.avif 2048w, /img/hand-day-2752.fd1570d6.avif 2752w, /img/hand-day-4128.e3be7da8.avif 4128w, /img/hand-day-5504.9f2e1102.avif 5504w",
-    "webp": "/img/hand-day-1200.209a8870.webp 1200w, /img/hand-day-2048.f711660b.webp 2048w, /img/hand-day-2752.5cf62c25.webp 2752w, /img/hand-day-4128.99d7f000.webp 4128w, /img/hand-day-5504.30d870ba.webp 5504w",
-    "src": "/img/hand-day-5504.30d870ba.webp"
+    "width": 2400,
+    "height": 3000,
+    "avif": "/img/hand-day-800.b6b87128.avif 800w, /img/hand-day-1200.b99b9670.avif 1200w, /img/hand-day-1600.82497a61.avif 1600w, /img/hand-day-2400.b2c329c4.avif 2400w",
+    "webp": "/img/hand-day-800.15894c8e.webp 800w, /img/hand-day-1200.94116273.webp 1200w, /img/hand-day-1600.cf00af21.webp 1600w, /img/hand-day-2400.3232c1c1.webp 2400w",
+    "src": "/img/hand-day-2400.3232c1c1.webp"
   },
   "gold-white": {
     "width": 1077,

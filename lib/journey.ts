@@ -2,6 +2,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PHONE } from "@/components/Picture";
 import { AT, golds, mailto } from "./content";
+import { handStage, onFinger, poseHand } from "./hand";
 import { ringPlayer } from "./ring";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -20,8 +21,8 @@ const washes = [
 const MM = 28;
 const FRAME = { stone: 22, setting: 50, band: 84, worn: 108 };
 
-/** The ring finger in the hand photo (2752 px wide): 7.4 px is 1 mm, and the ring rests at `base`. */
-const PHOTO = { width: 2752, mm: 7.4, tip: [1272, 1313], bend: [1360, 965], base: [1402, 862] };
+/** The ring finger in the hand photo (1600 px wide): 8.9 px is 1 mm, and the ring rests at `base`. */
+const PHOTO = { width: 1600, mm: 8.9, tip: [505, 1700], bend: [672, 1337], base: [852, 985] };
 
 const clamp = gsap.utils.clamp(0, 1);
 /** 0 before a, 1 after b, eased in between. */
@@ -73,6 +74,7 @@ export function startJourney() {
     details: get("#details .copy"),
     hand: get(".hand"),
     handFrame: get(".hand-frame"),
+    handMotion: get<HTMLCanvasElement>(".hand-motion"),
     glow: get(".hand-glow"),
     day: get(".hand-day"),
     night: get(".hand-night"),
@@ -103,9 +105,19 @@ export function startJourney() {
   // Where the ring stands (center, px per mm) in each view, and the size of its box.
   let box = 1;
   let spots = { hero: [0, 0, 1], stone: [0, 0, 1], setting: [0, 0, 1], band: [0, 0, 1] };
-  let closeUp = 1;
   let photo = { left: 0, top: 0, scale: 1 };
   const player = ringPlayer(el.canvas, () => render(), signal);
+  const stage = still
+    ? undefined
+    : handStage(
+        el.handMotion,
+        { night: el.night as HTMLImageElement, day: el.day as HTMLImageElement, ring: worn as HTMLImageElement[], finger: "/masks/finger.webp" },
+        () => {
+          el.hand.classList.toggle("moving", stage!.ready);
+          render();
+        },
+        signal,
+      );
 
   function paintWash(v: number) {
     let base: string = MIST;
@@ -118,7 +130,7 @@ export function startJourney() {
         if (t >= 0.5) now = wash.color;
         if (still || wash.shape === "dim") layer = `color-mix(in oklab, ${wash.color} ${t * 100}%, ${base})`;
         else {
-          const at = isPhone ? "50% 34%" : "52% 54%";
+          const at = isPhone ? "50% 34%" : "calc(100% - 46svh) 50%";
           layer = `radial-gradient(circle farthest-corner at ${at} in oklab, ${wash.color} ${t * 160 - 60}%, ${base} ${t * 160}%)`;
         }
       }
@@ -153,15 +165,17 @@ export function startJourney() {
     showCopy(el.hero, heroOut, still ? "none" : move(0, -v * 70));
 
     // Hand: it comes in close, and the camera steps back once the ring is on
-    const enter = 1 - ease(v, 3.35, 4) + ease(v, 6.6, 7.2);
+    const moving = !!stage?.ready;
+    const pose = moving ? poseHand(v, gsap.ticker.time, px, py) : undefined;
     const close = still ? 0 : 1 - ease(v, 4.6, 5.15);
-    const handX = still ? 0 : enter * 0.26 * W + px * 8;
-    const handY = still ? 0 : py * 5;
-    const panX = close * (isPhone ? 0.08 * W : 0); // keeps the fingertip in view
-    const panY = close * (isPhone ? -0.08 : -0.23) * H;
-    const zoom = 1 + (closeUp - 1) * close;
-    show(el.hand, visit(v, 3.4, 3.8, 6.75, 7.15), still ? "none" : move(handX, handY));
-    el.handFrame.style.transform = move(panX, panY, zoom / closeUp);
+    const enter = 1 - ease(v, 3.35, 4) + ease(v, 6.6, 7.2); // without the canvas the photo only slides
+    const handX = still || moving ? 0 : enter * 0.26 * W + px * 8;
+    const handY = still || moving ? 0 : py * 5;
+    const panX = close * (isPhone ? 0.03 * W : 0); // keeps the fingertip in view
+    const panY = close * (isPhone ? -0.09 : -0.23) * H;
+    const zoom = 1 + close * (isPhone ? 0.55 : 0.35);
+    show(el.hand, moving ? visit(v, 3.32, 3.4, 7.1, 7.2) : visit(v, 3.4, 3.8, 6.75, 7.15), still ? "none" : move(handX, handY));
+    el.handFrame.style.transform = move(panX, panY, zoom);
     el.hand.style.setProperty("--close", close.toFixed(3));
 
     // The ring: one object from the hero to the finger
@@ -170,11 +184,13 @@ export function startJourney() {
       const { tip, bend, base } = PHOTO;
       return (1 - t) ** 2 * tip[axis] + 2 * t * (1 - t) * bend[axis] + t ** 2 * base[axis] - base[axis];
     };
-    const finger = (axis: 0 | 1) => {
+    const spotOn = (t: number): [number, number] => [PHOTO.base[0] + along(0, t), PHOTO.base[1] + along(1, t)];
+    const tip = pose ? onFinger(pose, spotOn(0)) : { x: PHOTO.tip[0], y: PHOTO.tip[1], angle: 0 };
+    const onScreen = (axis: 0 | 1) => {
       const corner = axis ? photo.top + handY + panY : photo.left + handX + panX;
-      return corner + (PHOTO.base[axis] + along(axis, 0) * zoom) * photo.scale;
+      return corner + (PHOTO.base[axis] + ((axis ? tip.y : tip.x) - PHOTO.base[axis]) * zoom) * photo.scale;
     };
-    const ready = [finger(0), finger(1), PHOTO.mm * photo.scale * zoom];
+    const ready = [onScreen(0), onScreen(1), PHOTO.mm * photo.scale * zoom];
     const legs: [number[], number[], number, number, number, number][] = [
       [spots.hero, spots.stone, 0, FRAME.stone, 0.12, 1.05],
       [spots.stone, spots.setting, FRAME.stone, FRAME.setting, 1.6, 2.15],
@@ -191,14 +207,33 @@ export function startJourney() {
     // At the fingertip the hand takes the ring over: from there it moves inside the photo, around the finger.
     const onHand = still || v >= 4.02;
     fingers.forEach((part) => (part.style.visibility = onHand ? "inherit" : "hidden"));
-    const local = photo.scale * closeUp;
-    const turned = still ? 17 : 13 + 4 * slide;
+    const turned = still ? 22.5 : 18 + 4.5 * slide;
     worn.forEach((part, i) => {
-      if (!onHand) return;
-      const [x, y] = still ? [0, 0] : [along(0, slide) * local, along(1, slide) * local];
+      if (!onHand || moving) return;
+      const [x, y] = still ? [0, 0] : [along(0, slide) * photo.scale, along(1, slide) * photo.scale];
       part.style.transform = `translate(-50%, -50%) ${move(x, y)} rotate(${turned.toFixed(2)}deg)`;
       if (i === 1) part.style.opacity = still ? "1" : ease(slide, 0.05, 0.3).toFixed(3); // its shadow on the skin
     });
+    const sunrise = ease(v, 5.55, 6.15);
+    if (pose && v > 3.3 && v < 7.2) {
+      const at = spotOn(slide);
+      const { x, y, angle } = onFinger(pose, at);
+      const scale = photo.scale * zoom;
+      stage!.draw(
+        pose,
+        {
+          scale,
+          x: photo.left + panX + PHOTO.base[0] * (photo.scale - scale),
+          y: photo.top + panY + PHOTO.base[1] * (photo.scale - scale),
+          width: W,
+          height: H,
+        },
+        sunrise,
+        onHand
+          ? { from: at, to: [x, y], angle, roll: turned, shadow: ease(slide, 0.05, 0.3), size: PHOTO.mm * MM }
+          : undefined,
+      );
+    }
     const drawn = !still && player.draw(frame);
     const rest = [FRAME.stone, FRAME.setting, FRAME.band].findIndex((at) => Math.abs(at - frame) < 0.05);
     stills.forEach((image, i) => image.classList.toggle("on", drawn || still ? i === rest : i === step));
@@ -206,7 +241,7 @@ export function startJourney() {
     const heroRing = drawn ? (v < 0.12 ? 1 : 0) : 1 - ease(v, 0.2, 0.6);
     show(el.ring, heroRing, still ? "none" : move(px * 5, py * 3));
     const drift = still ? 0 : (5 + 3 * ease(v, 0.12, 1.05)) * (1 - ease(v, 3.4, 4.02));
-    const roll = still ? 0 : 13 * ease(v, 3.4, 4.02);
+    const roll = still ? 0 : (18 + tip.angle) * ease(v, 3.4, 4.02);
     show(
       el.traveller,
       still || !drawn ? visit(v, 0.7, 1, 3.4, 3.75) : v < 0.12 || onHand ? 0 : 1,
@@ -223,7 +258,6 @@ export function startJourney() {
     press(stepTabs, step);
 
     // Story: night first, then the light comes up
-    const sunrise = ease(v, 5.55, 6.15);
     el.night.style.opacity = el.glow.style.opacity = (1 - sunrise).toFixed(3);
     el.day.style.opacity = ease(v, 5.4, 5.55).toFixed(3);
     const storyIn = ease(v, 4.85, 5.12);
@@ -296,13 +330,10 @@ export function startJourney() {
             band: [0.7 * W, bar + 0.491 * room, Math.min(0.0424 * room, 0.023 * W)],
           }),
     };
-    // The photo is laid out at the size of the close-up, around the place of the ring.
-    closeUp = isPhone ? 2 : 1.6;
-    const scale = el.handFrame.offsetWidth / closeUp / PHOTO.width;
     photo = {
-      left: el.handFrame.offsetLeft + PHOTO.base[0] * scale * (closeUp - 1),
-      top: el.handFrame.offsetTop + PHOTO.base[1] * scale * (closeUp - 1),
-      scale,
+      left: el.handFrame.offsetLeft,
+      top: el.handFrame.offsetTop,
+      scale: el.handFrame.offsetWidth / PHOTO.width,
     };
   }
 
@@ -335,6 +366,13 @@ export function startJourney() {
   if (!still) {
     // The frames wait until the first picture is on screen, so they never slow it down.
     const load = () => player.start();
+    // The hand is loaded on the way to it, and it keeps breathing while it is in view.
+    const live = () => {
+      if (state.v > 1 && state.v < 8.5) stage?.start();
+      if (stage?.ready && state.v > 3.32 && state.v < 7.2) render();
+    };
+    gsap.ticker.add(live);
+    signal.addEventListener("abort", () => gsap.ticker.remove(live));
     if (document.readyState === "complete") setTimeout(load, 300);
     else addEventListener("load", () => setTimeout(load, 300), { once: true, signal });
     addEventListener("scroll", load, { once: true, signal, passive: true });

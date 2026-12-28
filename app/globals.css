@@ -403,28 +403,46 @@
   }
   .hand-glow {
     position: absolute;
-    inset: 0 -30%;
+    inset: 0;
     background: radial-gradient(
-      23.75% 62% at 56.25% 47%,
+      52svh 58svh at calc(100% - 42svh) 50%,
       #3a4048,
       rgb(58 64 72 / 0.45) 50%,
       rgb(58 64 72 / 0)
     );
     @variant phone {
-      background: radial-gradient(50% 36% at 53% 36%, #3a4048, rgb(58 64 72 / 0.45) 50%, rgb(58 64 72 / 0));
+      background: radial-gradient(80vw 36svh at 53% 34%, #3a4048, rgb(58 64 72 / 0.45) 50%, rgb(58 64 72 / 0));
+    }
+  }
+  .hand-motion {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+  }
+  /* the canvas shows the same photo in motion */
+  .hand.moving {
+    & .hand-motion {
+      visibility: inherit;
+    }
+    & .hand-frame {
+      opacity: 0;
     }
   }
   .hand-frame {
+    /* the sleeve always runs off the top and the right of the screen */
+    --photo: 89.6svh;
     position: absolute;
-    left: min(0px, (100vw - 177.8svh) * 0.5);
-    top: min(0px, (100svh - 55.81vw) * 0.5);
-    width: max(100vw, 179.17svh);
-    aspect-ratio: 2752 / 1536;
-    transform-origin: 50.95% 56.12%; /* the ring */
+    right: -5svh;
+    top: -5svh;
+    width: var(--photo);
+    aspect-ratio: 1600 / 2000;
+    transform-origin: 53.25% 49.25%; /* the ring */
     @variant phone {
-      top: calc(var(--dock) * -0.6);
-      left: calc(50vw - 62.1svh);
-      width: 117.15svh;
+      --photo: min(112vw, (100svh - 305px) * 0.93); /* the fingertips end above the words */
+      right: -4vw;
+      top: -2svh;
     }
   }
   .hand-photo {
@@ -436,10 +454,10 @@
   .finger {
     /* the part of the photo around the ring finger */
     position: absolute;
-    left: 39.244%;
-    top: 45.573%;
-    width: 19.622%;
-    height: 48.177%;
+    left: 25%;
+    top: 40%;
+    width: 50%;
+    height: 50%;
   }
   .finger-out {
     -webkit-mask: url(/masks/finger-out.webp) 0 0 / 100% 100%;
@@ -451,11 +469,11 @@
   }
   .hand-ring {
     position: absolute;
-    left: 59.63%;
-    top: 21.89%;
-    width: 38.37%;
+    left: 56.5%;
+    top: 18.5%;
+    width: 31.15%;
     height: auto;
-    transform: translate(-50%, -50%) rotate(17deg);
+    transform: translate(-50%, -50%) rotate(22.5deg);
   }
   .hand-day {
     opacity: 0;
@@ -756,20 +774,6 @@
       width: min(162svh, 98vw);
       @variant phone {
         width: 94svh;
-      }
-    }
-    /* Laid out at the size of the close-up and scaled down from there, so it stays sharp. */
-    & .hand-frame {
-      --zoom: 1.6;
-      --w: max(100vw, 179.17svh);
-      width: calc(var(--w) * var(--zoom));
-      left: calc(min(0px, (100vw - 177.8svh) * 0.5) - var(--w) * 0.5095 * (var(--zoom) - 1));
-      top: calc(min(0px, (100svh - 55.81vw) * 0.5) - var(--w) * 0.5581 * 0.5612 * (var(--zoom) - 1));
-      @variant phone {
-        --zoom: 2;
-        --w: 117.15svh;
-        left: calc(50vw - 62.1svh - var(--w) * 0.5095 * (var(--zoom) - 1));
-        top: calc(var(--dock) * -0.6 - var(--w) * 0.5581 * 0.5612 * (var(--zoom) - 1));
       }
     }
     & .ring-motion {

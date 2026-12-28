@@ -2,14 +2,15 @@ import { AT } from "@/lib/content";
 import { Picture } from "./Picture";
 
 // Large enough for the close-up, when the ring slides on.
-const handSizes = "(max-width: 760px) 150svh, max(160vw, 287svh)";
-const wornSizes = "(max-width: 760px) 18svh, max(13vw, 23svh)";
+const handSizes = "(max-width: 760px) 150vw, 120svh";
+const wornSizes = "(max-width: 760px) 24vw, 19svh";
 
 export function Story() {
   return (
     <section id="story" className="scene late bg-ink" data-at={AT.night}>
       <div className="hand">
         <div className="hand-glow" />
+        <canvas className="hand-motion" aria-hidden="true" />
         <div className="hand-frame">
           <Picture
             name="hand-day"
