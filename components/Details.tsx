@@ -11,7 +11,7 @@ const ringSizes = {
 export function Details() {
   return (
     <section id="details" className="scene late bg-ink text-snow" data-at={AT.stone} aria-label="Details">
-      <div className="shade" />
+      <canvas className="shade" aria-hidden="true" />
       <Picture name="details-plate" sizes="max(100vw, 179svh)" alt="" className="details-plate" />
       <div className="ring-box" id="ring">
         <canvas className="ring-motion" />

@@ -38,7 +38,7 @@ export function Story() {
           </div>
         </div>
       </div>
-      <div className="spotlight" />
+      <canvas className="spotlight" aria-hidden="true" />
       <div className="copy text-fg" data-copy>
         <div className="story-copy">
           <h2 className="title font-display">

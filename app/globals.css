@@ -812,34 +812,16 @@
         opacity: 1;
       }
     }
-    /* Light and dark for the big moments. All three are small pictures, scaled up and moved by the journey. */
+    /* Light and dark for the big moments. They are drawn on canvases: a browser cuts a large moving
+       gradient into tiles, and on sharp screens some tiles stay behind as dark boxes. */
     & :is(.shade, .spotlight) {
       position: absolute;
       left: 0;
       top: 0;
-      width: 256px;
-      height: 256px;
+      width: 100%;
+      height: 100lvh;
       visibility: hidden;
-      will-change: transform;
-    }
-    & .shade {
-      background: linear-gradient(
-        to right,
-        var(--color-ink) 50%,
-        rgb(29 33 38 / 0.86) 54%,
-        rgb(29 33 38 / 0.5) 61%,
-        rgb(29 33 38 / 0.14) 68%,
-        rgb(29 33 38 / 0) 72%
-      );
-    }
-    & .spotlight {
-      background: radial-gradient(
-        circle closest-side,
-        rgb(29 33 38 / 0) 5%,
-        rgb(29 33 38 / 0.3) 8.5%,
-        rgb(29 33 38 / 0.8) 13%,
-        var(--color-ink) 18%
-      );
+      pointer-events: none;
     }
     & .glint {
       position: absolute;
@@ -851,23 +833,22 @@
       visibility: hidden;
       pointer-events: none;
       will-change: transform, opacity;
-      &::before,
-      &::after {
-        content: "";
+      & canvas {
         position: absolute;
         translate: -50% -50%;
       }
-      &::before {
-        width: 120vmax;
-        height: 5px;
-        background: radial-gradient(closest-side, #fff, rgb(255 255 255 / 0.55) 22%, rgb(255 255 255 / 0));
-      }
-      &::after {
+      & .halo {
         width: 46vmax;
         height: 46vmax;
-        background:
-          radial-gradient(closest-side, #fff, rgb(255 255 255 / 0)) 50% 50% / 3px 62% no-repeat,
-          radial-gradient(closest-side, #fff 2%, rgb(255 255 255 / 0.4) 9%, rgb(255 255 255 / 0.1) 38%, rgb(255 255 255 / 0));
+      }
+      & .ray {
+        width: 120vmax;
+        height: 5px;
+      }
+      & .ray + .ray {
+        width: 28vmax;
+        height: 3px;
+        rotate: 90deg;
       }
     }
     /* On phones the words stand over the lower part of the ring. */

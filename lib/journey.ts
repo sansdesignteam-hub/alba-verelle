@@ -28,6 +28,45 @@ const ease = (v: number, a: number, b: number) => {
   const t = clamp((v - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
+/** Gradients as [place, strength]. */
+type Stops = readonly (readonly [number, number])[];
+const SHADE: Stops = [[0, 1], [0.18, 0.86], [0.5, 0.5], [0.82, 0.14], [1, 0]];
+const POOL: Stops = [[0.28, 0], [0.47, 0.3], [0.72, 0.8], [1, 1]];
+const HALO: Stops = [[0, 1], [0.02, 1], [0.09, 0.4], [0.38, 0.1], [1, 0]];
+const RAY: Stops = [[0, 1], [0.22, 0.55], [1, 0]];
+
+/** A quarter of the screen's pixels is enough for a soft shadow. */
+const COARSE = 4;
+/** Shows or hides a full-screen canvas, and hands it over empty, measured in CSS pixels. */
+function veil(canvas: HTMLCanvasElement, on: boolean) {
+  canvas.style.visibility = on ? "visible" : "hidden";
+  if (!on) return null;
+  const width = Math.ceil(canvas.clientWidth / COARSE);
+  const height = Math.ceil(canvas.clientHeight / COARSE);
+  if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
+  const context = canvas.getContext("2d");
+  context?.setTransform(1 / COARSE, 0, 0, 1 / COARSE, 0, 0);
+  context?.clearRect(0, 0, width * COARSE, height * COARSE);
+  return context;
+}
+/** Fills the canvas with ink, as strong as the gradient says. */
+function pour(context: CanvasRenderingContext2D, gradient: CanvasGradient, stops: Stops) {
+  stops.forEach(([place, strength]) => gradient.addColorStop(place, `rgb(29 33 38 / ${strength})`));
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, context.canvas.width * COARSE, context.canvas.height * COARSE);
+  context.globalAlpha = 1;
+}
+/** Draws one soft white spot that fills the canvas. */
+function glow(canvas: HTMLCanvasElement, stops: Stops) {
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  context.setTransform(canvas.width / 2, 0, 0, canvas.height / 2, canvas.width / 2, canvas.height / 2);
+  const gradient = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+  stops.forEach(([place, strength]) => gradient.addColorStop(place, `rgb(255 255 255 / ${strength})`));
+  context.fillStyle = gradient;
+  context.fillRect(-1, -1, 2, 2);
+}
+
 /** Rises from a to the middle and falls back at b. */
 const swell = (v: number, a: number, b: number) => Math.sin(Math.PI * clamp((v - a) / (b - a))) ** 2;
 /** Comes in over a..b and leaves over c..d. */
@@ -69,8 +108,8 @@ export function startJourney() {
     ring: get(".hero-ring"),
     hero: get("#top .copy"),
     title: all("#top .hero-title span"),
-    shade: get(".shade"),
-    spotlight: get(".spotlight"),
+    shade: get<HTMLCanvasElement>(".shade"),
+    spotlight: get<HTMLCanvasElement>(".spotlight"),
     glint: get(".glint"),
     light: get(".details-plate"),
     traveller: get("#ring"),
@@ -149,16 +188,30 @@ export function startJourney() {
   /** The shadow crosses the room towards the window, so the beam of light is the last thing left. */
   function castShadow(v: number) {
     const t = ease(v, DUSK.from, DUSK.to);
-    const on = !still && t > 0 && t < 1;
-    el.shade.style.visibility = on ? "visible" : "hidden";
-    if (!on) return;
-    const size = Math.hypot(W, H);
-    const front = (-1.16 + 1.66 * t) * size;
-    el.shade.style.transform = `translate3d(${(W / 2 - (front * W) / size - 128).toFixed(1)}px, ${(H / 2 - (front * H) / size - 128).toFixed(1)}px, 0) rotate(${Math.atan2(-H, -W).toFixed(4)}rad) scale(${((3 * size) / 256).toFixed(3)})`;
+    const ink = veil(el.shade, !still && t > 0 && t < 1);
+    if (!ink) return;
+    const front = -1.16 + 1.66 * t;
+    const at = (d: number) => [W * (0.5 - d), H * (0.5 - d)] as const;
+    pour(ink, ink.createLinearGradient(...at(front), ...at(front + 0.66)), SHADE);
+  }
+
+  /** Everything is dark but a pool of light around `at`. */
+  function closeIn(v: number, at: number[]) {
+    const ink = veil(el.spotlight, !still && v > 3.2 && v < 5);
+    if (!ink) return;
+    const open = ease(v, 4.3, 5);
+    const radius = 0.225 * Math.hypot(W, H) * (1 + 11 * open * open);
+    ink.globalAlpha = ease(v, 3.2, 3.45) * (1 - ease(v, 4.8, 5));
+    pour(ink, ink.createRadialGradient(at[0], at[1], 0, at[0], at[1], radius), POOL);
   }
 
   /** A flash on the stone: one long line of light and a soft halo. */
+  let glintDrawn = false;
   function flash(at: number[], strength: number, size: number, turn: number) {
+    if (!glintDrawn && !still && strength > 0) {
+      glintDrawn = true;
+      el.glint.querySelectorAll("canvas").forEach((canvas) => glow(canvas, canvas.className === "halo" ? HALO : RAY));
+    }
     show(
       el.glint,
       still ? 0 : strength,
@@ -301,13 +354,7 @@ export function startJourney() {
     paintWash(v, gem);
 
     // The room goes dark around the ring, and the light opens again from it once it sits on the finger.
-    const pool = !still && v > 3.2 && v < 5;
-    el.spotlight.style.visibility = pool ? "visible" : "hidden";
-    if (pool) {
-      const open = ease(v, 4.3, 5);
-      el.spotlight.style.opacity = (ease(v, 3.2, 3.45) * (1 - ease(v, 4.8, 5))).toFixed(3);
-      el.spotlight.style.transform = `translate3d(${(gem[0] - 128).toFixed(1)}px, ${(gem[1] - 128).toFixed(1)}px, 0) scale(${((2.5 * Math.hypot(W, H) * (1 + 11 * open * open)) / 256).toFixed(3)})`;
-    }
+    closeIn(v, gem);
 
     // Three flashes: at the end of the dive, when the ring sits, and when the stone lets the morning in
     if (v < 2) flash([gem[0] - 2.6 * spot[2], gem[1] - 3.2 * spot[2]], swell(v, 0.62, 1.06), 1, -8 + v * 14);

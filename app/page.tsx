@@ -15,7 +15,11 @@ export default function Page() {
         <Details />
         <Story />
         <Colors />
-        <div className="glint" />
+        <div className="glint" aria-hidden="true">
+          <canvas className="halo" width="256" height="256" />
+          <canvas className="ray" width="1024" height="16" />
+          <canvas className="ray" width="1024" height="16" />
+        </div>
       </main>
       <div className="run" />
       <Journey />
