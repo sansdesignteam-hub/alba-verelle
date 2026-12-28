@@ -741,6 +741,9 @@
     & .step-tabs,
     & .switch,
     & .run,
+    & .shade,
+    & .spotlight,
+    & .glint,
     & .wash {
       display: none;
     }
@@ -794,9 +797,9 @@
       left: 0;
       top: 0;
       /* the largest size it is shown at, so it is only ever scaled down */
-      width: min(180svh, 101vw);
+      width: min(234svh, 132vw);
       @variant phone {
-        width: 94svh;
+        width: 104svh;
       }
     }
     & .ring-motion {
@@ -807,6 +810,64 @@
       transition: opacity 0.25s;
       &.on {
         opacity: 1;
+      }
+    }
+    /* Light and dark for the big moments. All three are small pictures, scaled up and moved by the journey. */
+    & :is(.shade, .spotlight) {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 256px;
+      height: 256px;
+      visibility: hidden;
+      will-change: transform;
+    }
+    & .shade {
+      background: linear-gradient(
+        to right,
+        var(--color-ink) 50%,
+        rgb(29 33 38 / 0.86) 54%,
+        rgb(29 33 38 / 0.5) 61%,
+        rgb(29 33 38 / 0.14) 68%,
+        rgb(29 33 38 / 0) 72%
+      );
+    }
+    & .spotlight {
+      background: radial-gradient(
+        circle closest-side,
+        rgb(29 33 38 / 0) 5%,
+        rgb(29 33 38 / 0.3) 8.5%,
+        rgb(29 33 38 / 0.8) 13%,
+        var(--color-ink) 18%
+      );
+    }
+    & .glint {
+      position: absolute;
+      z-index: 1;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      visibility: hidden;
+      pointer-events: none;
+      will-change: transform, opacity;
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        translate: -50% -50%;
+      }
+      &::before {
+        width: 120vmax;
+        height: 5px;
+        background: radial-gradient(closest-side, #fff, rgb(255 255 255 / 0.55) 22%, rgb(255 255 255 / 0));
+      }
+      &::after {
+        width: 46vmax;
+        height: 46vmax;
+        background:
+          radial-gradient(closest-side, #fff, rgb(255 255 255 / 0)) 50% 50% / 3px 62% no-repeat,
+          radial-gradient(closest-side, #fff 2%, rgb(255 255 255 / 0.4) 9%, rgb(255 255 255 / 0.1) 38%, rgb(255 255 255 / 0));
       }
     }
     /* On phones the words stand over the lower part of the ring. */

@@ -11,11 +11,9 @@ const MIST = "#E4E7EA";
 const INK = "#1D2126";
 const SNOW = "#F7F8F9";
 
-/** Where the page changes color: the lights go down after the hero, and morning blooms from the hand. */
-const washes = [
-  { from: 0.16, to: 0.72, shape: "dim", color: INK },
-  { from: 5.5, to: 6.2, shape: "hand", color: MIST },
-] as const;
+/** Where the page changes color: a shadow crosses the room after the hero, and morning bursts from the stone. */
+const DUSK = { from: 0.1, to: 0.74, nav: 0.45 };
+const DAWN = { from: 5.5, to: 6.2 };
 
 /** The ring pictures are squares of 28 mm. These frames of the turn are the views where the page rests. */
 const MM = 28;
@@ -30,6 +28,8 @@ const ease = (v: number, a: number, b: number) => {
   const t = clamp((v - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
+/** Rises from a to the middle and falls back at b. */
+const swell = (v: number, a: number, b: number) => Math.sin(Math.PI * clamp((v - a) / (b - a))) ** 2;
 /** Comes in over a..b and leaves over c..d. */
 const visit = (v: number, a: number, b: number, c: number, d: number) => ease(v, a, b) * (1 - ease(v, c, d));
 
@@ -68,6 +68,10 @@ export function startJourney() {
     plate: get(".hero-plate"),
     ring: get(".hero-ring"),
     hero: get("#top .copy"),
+    title: all("#top .hero-title span"),
+    shade: get(".shade"),
+    spotlight: get(".spotlight"),
+    glint: get(".glint"),
     light: get(".details-plate"),
     traveller: get("#ring"),
     canvas: get<HTMLCanvasElement>(".ring-motion"),
@@ -104,7 +108,7 @@ export function startJourney() {
   let here = -1;
   // Where the ring stands (center, px per mm) in each view, and the size of its box.
   let box = 1;
-  let spots = { hero: [0, 0, 1], stone: [0, 0, 1], setting: [0, 0, 1], band: [0, 0, 1] };
+  let spots = { hero: [0, 0, 1], dive: [0, 0, 1], stone: [0, 0, 1], setting: [0, 0, 1], band: [0, 0, 1] };
   let photo = { left: 0, top: 0, scale: 1 };
   const player = ringPlayer(el.canvas, () => render(), signal);
   // Made on the way to the hand, so it costs nothing while the page opens.
@@ -125,28 +129,41 @@ export function startJourney() {
     stage?.start();
   };
 
-  function paintWash(v: number) {
-    let base: string = MIST;
-    let layer = "";
-    let now = base;
-    for (const wash of washes) {
-      const t = ease(v, wash.from, wash.to);
-      if (t >= 1) base = now = wash.color;
-      else if (t > 0) {
-        if (t >= 0.5) now = wash.color;
-        if (still || wash.shape === "dim") layer = `color-mix(in oklab, ${wash.color} ${t * 100}%, ${base})`;
-        else {
-          const at = isPhone ? "50% 34%" : "calc(100% - 46svh) 50%";
-          layer = `radial-gradient(circle farthest-corner at ${at} in oklab, ${wash.color} ${t * 160 - 60}%, ${base} ${t * 160}%)`;
-        }
-      }
-    }
-    el.wash.style.background = layer || base;
-    if (dark !== (now === INK)) {
-      dark = now === INK;
-      root.style.setProperty("--bg", now);
+  /** `from` is the place on the screen where the morning starts. */
+  function paintWash(v: number, from: number[]) {
+    const shadow = still ? ease(v, DUSK.from, DUSK.to) : ease(v, DUSK.from, DUSK.to) < 1 ? 0 : 1;
+    const morning = ease(v, DAWN.from, DAWN.to);
+    if (morning > 0 && morning < 1)
+      el.wash.style.background = still
+        ? `color-mix(in oklab, ${MIST} ${morning * 100}%, ${INK})`
+        : `radial-gradient(circle farthest-corner at ${from[0].toFixed(0)}px ${from[1].toFixed(0)}px in oklab, ${MIST} ${morning * 160 - 60}%, ${INK} ${morning * 160}%)`;
+    else el.wash.style.background = morning === 1 ? MIST : `color-mix(in oklab, ${INK} ${shadow * 100}%, ${MIST})`;
+    const isDark = v >= DUSK.nav && morning < 0.5;
+    if (dark !== isDark) {
+      dark = isDark;
+      root.style.setProperty("--bg", dark ? INK : MIST);
       root.style.setProperty("--fg", dark ? SNOW : INK);
     }
+  }
+
+  /** The shadow crosses the room towards the window, so the beam of light is the last thing left. */
+  function castShadow(v: number) {
+    const t = ease(v, DUSK.from, DUSK.to);
+    const on = !still && t > 0 && t < 1;
+    el.shade.style.visibility = on ? "visible" : "hidden";
+    if (!on) return;
+    const size = Math.hypot(W, H);
+    const front = (-1.16 + 1.66 * t) * size;
+    el.shade.style.transform = `translate3d(${(W / 2 - (front * W) / size - 128).toFixed(1)}px, ${(H / 2 - (front * H) / size - 128).toFixed(1)}px, 0) rotate(${Math.atan2(-H, -W).toFixed(4)}rad) scale(${((3 * size) / 256).toFixed(3)})`;
+  }
+
+  /** A flash on the stone: one long line of light and a soft halo. */
+  function flash(at: number[], strength: number, size: number, turn: number) {
+    show(
+      el.glint,
+      still ? 0 : strength,
+      `translate3d(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px, 0) rotate(${turn.toFixed(2)}deg) scale(${(size * (0.35 + 0.65 * strength)).toFixed(3)})`,
+    );
   }
 
   function render() {
@@ -155,7 +172,7 @@ export function startJourney() {
     const py = pointer.y;
     const move = (x: number, y: number, scale = 1) =>
       `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-    paintWash(v);
+    castShadow(v);
     const section = v < 0.6 ? -1 : v < 3.6 ? 0 : v < 6.85 ? 1 : 2;
     if (section !== here) {
       here = section;
@@ -167,8 +184,13 @@ export function startJourney() {
 
     // Hero, then a push-in on the stone
     const heroOut = 1 - ease(v, 0.04, 0.28);
-    show(el.plate, 1 - ease(v, 0.08, 0.5));
-    showCopy(el.hero, heroOut, still ? "none" : move(0, -v * 70));
+    show(el.plate, still ? 1 - ease(v, 0.08, 0.5) : v < DUSK.to ? 1 : 0);
+    showCopy(el.hero, heroOut);
+    if (!still) {
+      // The ring comes through the headline and pushes the two halves apart.
+      const part = ease(v, 0.02, 0.34) * 0.3 * W;
+      el.title.forEach((half, i) => (half.style.transform = `translate3d(${((i ? 1 : -1) * part).toFixed(1)}px, 0, 0)`));
+    }
 
     // Hand: it comes in close, and the camera steps back once the ring is on
     const moving = !!stage?.ready;
@@ -198,7 +220,8 @@ export function startJourney() {
     };
     const ready = [onScreen(0), onScreen(1), PHOTO.mm * photo.scale * zoom];
     const legs: [number[], number[], number, number, number, number][] = [
-      [spots.hero, spots.stone, 0, FRAME.stone, 0.12, 1.05],
+      [spots.hero, spots.dive, 0, FRAME.stone, 0.1, 0.78], // the camera dives to the stone,
+      [spots.dive, spots.stone, FRAME.stone, FRAME.stone, 0.84, 1.24], // and makes room for the words
       [spots.stone, spots.setting, FRAME.stone, FRAME.setting, 1.6, 2.15],
       [spots.setting, spots.band, FRAME.setting, FRAME.band, 2.45, 3.02],
       [spots.band, ready, FRAME.band, FRAME.worn, 3.4, 4.02],
@@ -209,6 +232,8 @@ export function startJourney() {
     const spot = still
       ? [spots.stone, spots.setting, spots.band][step]
       : [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] * (to[2] / from[2]) ** t];
+    // Between the close-ups the camera draws back and swings in again.
+    const swoop = !still && v > 1.6 && v < 3.02 ? 1 - 0.24 * Math.sin(Math.PI * t) : 1;
     const frame = still ? [FRAME.stone, FRAME.setting, FRAME.band][step] : first + (last - first) * t;
     // At the fingertip the hand takes the ring over: from there it moves inside the photo, around the finger.
     const onHand = still || v >= 4.02;
@@ -244,24 +269,50 @@ export function startJourney() {
     const rest = [FRAME.stone, FRAME.setting, FRAME.band].findIndex((at) => Math.abs(at - frame) < 0.05);
     stills.forEach((image, i) => image.classList.toggle("on", drawn || still ? i === rest : i === step));
     // Until the first frames are in, the hero picture and the close-ups stand in for the turn.
-    const heroRing = drawn ? (v < 0.12 ? 1 : 0) : 1 - ease(v, 0.2, 0.6);
+    const heroRing = drawn ? (v < 0.1 ? 1 : 0) : 1 - ease(v, 0.2, 0.6);
     show(el.ring, heroRing, still ? "none" : move(px * 5, py * 3));
-    const drift = still ? 0 : (5 + 3 * ease(v, 0.12, 1.05)) * (1 - ease(v, 3.4, 4.02));
+    const drift = still ? 0 : (5 + 3 * ease(v, 0.1, 0.78)) * (1 - ease(v, 3.4, 4.02));
     const roll = still ? 0 : (24.5 + tip.angle) * ease(v, 3.4, 4.02);
     show(
       el.traveller,
-      still || !drawn ? visit(v, 0.7, 1, 3.4, 3.75) : v < 0.12 || onHand ? 0 : 1,
+      still || !drawn ? visit(v, 0.7, 1, 3.4, 3.75) : v < 0.1 || onHand ? 0 : 1,
       `${move(
         spot[0] - box / 2 + px * drift,
         spot[1] - box / 2 + py * drift * 0.6,
-        (spot[2] * MM) / box,
+        (spot[2] * swoop * MM) / box,
       )} rotate(${roll.toFixed(2)}deg)`,
     );
-    show(el.light, visit(v, 0.6, 1.05, 3.4, 3.9));
-    showCopy(el.details, visit(v, 0.85, 1.15, 3.4, 3.7));
+    show(el.light, visit(v, 0.5, 0.95, 3.3, 3.6), still ? "none" : move((1 - (v - 0.5) / 1.5) * 0.045 * W, 0, 1.12));
+    showCopy(el.details, visit(v, 1.1, 1.28, 3.4, 3.65));
     const shown = [1 - ease(v, 1.7, 1.88), visit(v, 1.88, 2.08, 2.55, 2.72), ease(v, 2.72, 2.92)];
     steps.forEach((step, i) => show(step, shown[i], still ? "none" : move(0, (1 - shown[i]) * 24)));
     press(stepTabs, step);
+
+    // Where the stone is on the screen
+    let gem = [photo.left + handX + PHOTO.base[0] * photo.scale, photo.top + handY + PHOTO.base[1] * photo.scale];
+    if (pose && onHand) {
+      const { x, y } = onFinger(pose, spotOn(slide));
+      const scale = photo.scale * zoom;
+      gem = [
+        photo.left + panX + PHOTO.base[0] * (photo.scale - scale) + x * scale,
+        photo.top + panY + PHOTO.base[1] * (photo.scale - scale) + y * scale,
+      ];
+    } else if (!onHand) gem = [spot[0], spot[1] - (v < 1.6 ? 4.27 : 3) * spot[2] * swoop];
+    paintWash(v, gem);
+
+    // The room goes dark around the ring, and the light opens again from it once it sits on the finger.
+    const pool = !still && v > 3.2 && v < 5;
+    el.spotlight.style.visibility = pool ? "visible" : "hidden";
+    if (pool) {
+      const open = ease(v, 4.3, 5);
+      el.spotlight.style.opacity = (ease(v, 3.2, 3.45) * (1 - ease(v, 4.8, 5))).toFixed(3);
+      el.spotlight.style.transform = `translate3d(${(gem[0] - 128).toFixed(1)}px, ${(gem[1] - 128).toFixed(1)}px, 0) scale(${((2.5 * Math.hypot(W, H) * (1 + 11 * open * open)) / 256).toFixed(3)})`;
+    }
+
+    // Three flashes: at the end of the dive, when the ring sits, and when the stone lets the morning in
+    if (v < 2) flash([gem[0] - 2.6 * spot[2], gem[1] - 3.2 * spot[2]], swell(v, 0.62, 1.06), 1, -8 + v * 14);
+    else if (v < 5.2) flash(gem, 0.85 * swell(v, 4.6, 4.98), 0.55, -14 + (v - 4.6) * 30);
+    else flash(gem, swell(v, 5.3, 5.95), 1.5, -6 + (v - 5.3) * 14);
 
     // Story: night first, then the light comes up
     el.night.style.opacity = (1 - sunrise).toFixed(3);
@@ -277,26 +328,28 @@ export function startJourney() {
     press(lights, v < 5.85 ? 1 : 0);
 
     // Golds: three rings on a turntable
-    const colorsIn = ease(v, 6.9, 7.3);
-    showCopy(el.colors, colorsIn, still ? "none" : move(0, (1 - ease(v, 6.9, 7.45)) * 0.16 * H));
+    const colorsIn = ease(v, 6.85, 7.15);
+    showCopy(el.colors, colorsIn);
+    const fan = still ? 1 : ease(v, 6.85, 7.58); // they swing out of one point
     const turn = ease(v, 7.78, 8.28) + ease(v, 8.73, 9.2);
     const active = Math.round(turn);
     rings.forEach((ring, i) => {
-      const angle = ((i - (still ? active : turn)) * 2 * Math.PI) / 3;
-      const x = Math.sin(angle) / Math.sin((2 * Math.PI) / 3);
+      const angle = ((i - (still ? active : turn)) * 2 * Math.PI) / 3 + (1 - fan) * 3.6;
+      const x = (fan * Math.sin(angle)) / Math.sin((2 * Math.PI) / 3);
       const depth = Math.cos(angle); // 1 in front, -0.5 at rest on either side, -1 at the back
       const away = (1 - depth) / 1.5;
       let opacity = depth < -0.5 ? 1 - ease(-depth, 0.5, 0.95) : 1;
       if (isPhone && x < 0) opacity *= clamp(1 + x * 1.5);
+      opacity = 1 - (1 - opacity) * ease(v, 7.45, 7.6); // solid while they swing out
       ring.style.zIndex = depth > 0.3 ? "1" : "0";
       show(
         ring,
         opacity,
-        `translate(-50%, -50%) ${move(x * side + px * (4 + 5 * depth), away * (isPhone ? 0.022 : -0.0196) * H, 1 - away * (isPhone ? 0.314 : 0.372))}`,
+        `translate(-50%, -50%) ${move(x * side + px * (4 + 5 * depth), away * (isPhone ? 0.022 : -0.0196) * H + (1 - fan) * 0.2 * H, (1 - away * (isPhone ? 0.314 : 0.372)) * (0.1 + 0.9 * fan))}`,
       );
       const label = goldTabs[i];
       label.style.transform = isPhone || i === active ? "none" : `translate3d(${(x * side).toFixed(1)}px, 0, 0)`;
-      label.style.opacity = isPhone || i === active ? "1" : clamp((Math.abs(x) - 0.75) * 4).toFixed(3);
+      label.style.opacity = isPhone || i === active ? "1" : clamp((Math.abs(x) - 0.75) * 4 * ease(v, 7.3, 7.58)).toFixed(3);
       const named = 1 - ease(Math.abs(i - turn), 0.15, 0.45);
       names[i].style.opacity = named.toFixed(3);
     });
@@ -321,6 +374,7 @@ export function startJourney() {
     const words = parseFloat(getComputedStyle(get(".step-tabs")).left) + 376;
     const close = Math.min(0.0642 * H, 0.0361 * W, (0.76 * W - words) / 10.3);
     const beside = Math.max(0.67 * W, words + 10.3 * close);
+    const near = Math.min(room / 12.4, W / 13);
     const plate = el.ring.offsetParent as HTMLElement; // centered with a transform, which offsets leave out
     const size = el.ring.offsetWidth;
     spots = {
@@ -331,11 +385,13 @@ export function startJourney() {
       ],
       ...(isPhone
         ? {
+            dive: [0.5 * W, bar + 0.27 * H + 4.27 * near, near],
             stone: [0.5 * W, bar + 5 + room / 2 + 0.1 * room, room / 16.5],
             setting: [0.5 * W, 0.53 * H - dock, room / 14.7],
             band: [0.5 * W, bar + 5 + room / 2, room / 23],
           }
         : {
+            dive: [0.5 * W, 0.51 * H + 4.27 * 1.3 * close, 1.3 * close],
             stone: [beside, 0.5 * H + 4.27 * close, close], // the middle of the stone stands at half the height
             setting: [0.7 * W, bar + 0.9 * room, Math.min(0.0635 * room, 0.0345 * W)],
             band: [0.7 * W, bar + 0.491 * room, Math.min(0.0424 * room, 0.023 * W)],
@@ -358,7 +414,7 @@ export function startJourney() {
     scrollTrigger: {
       start: 0,
       end: "max",
-      scrub: still ? true : 0.6,
+      scrub: still ? true : 0.8,
       onRefresh: () => {
         measure();
         render();

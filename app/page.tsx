@@ -15,6 +15,7 @@ export default function Page() {
         <Details />
         <Story />
         <Colors />
+        <div className="glint" />
       </main>
       <div className="run" />
       <Journey />
