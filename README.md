@@ -1,0 +1,26 @@
+# Alba Verelle
+
+Landing page for a ring. A concept project by Sans Brothers.
+
+Next.js (App Router), Tailwind v4 and GSAP ScrollTrigger. Every route is static.
+
+```bash
+npm install
+npm run dev
+npm run build && npm start
+```
+
+## Where things are
+
+- `lib/content.ts`: the copy, and `AT`, the place of each view in screens of scroll.
+- `lib/journey.ts`: the motion. One scrubbed number (`state.v`) drives every scene, so any scroll position always gives the same picture.
+- `components/`: one file per scene.
+- `app/globals.css`: tokens, layout, and the two page modes. With `html.motion` the scenes share one fixed stage. Without it (no JavaScript) they stack as normal sections.
+- `art/`: image masters. After changing one, run `node scripts/images.mjs` to rebuild `public/img` and `lib/images.json`.
+
+## Rules
+
+- Two page colors only: light grey `#E4E7EA` and ink `#1D2126`.
+- At 1440 x 810 each view matches its Figma frame.
+- Every scene fits one screen. Photos are never scaled down to fit short screens; the layout adapts.
+- `main` is production. Work on a branch.
