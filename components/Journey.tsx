@@ -8,9 +8,12 @@ export function Journey() {
     let stop: (() => void) | undefined;
     let gone = false;
     const start = () =>
-      import("@/lib/journey").then(({ startJourney }) => {
-        if (!gone) stop = startJourney();
-      });
+      import("@/lib/journey").then(({ startJourney }) =>
+        // Loading and starting are two short tasks, so a tap in between is answered at once.
+        setTimeout(() => {
+          if (!gone) stop = startJourney();
+        }, 30),
+      );
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
     return () => {
