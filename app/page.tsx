@@ -1,5 +1,8 @@
+import { Behind } from "@/components/Behind";
+import { Closing } from "@/components/Closing";
 import { Colors } from "@/components/Colors";
 import { Details } from "@/components/Details";
+import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
 import { Journey } from "@/components/Journey";
 import { Nav } from "@/components/Nav";
@@ -19,6 +22,9 @@ export default function Page() {
         <Details />
         <Story />
         <Colors />
+        <Behind />
+        <Closing />
+        <Footer />
         <div className="glint" aria-hidden="true">
           <canvas className="halo" width="256" height="256" />
         </div>

@@ -111,6 +111,10 @@
     line-height: 0;
     letter-spacing: 0;
   }
+  .flourish-small {
+    font-size: 1.35em;
+    text-transform: none;
+  }
 
   .title {
     font-size: min(clamp(38px, 4vw, 88px), 9.6svh);
@@ -733,6 +737,272 @@
     }
   }
 
+  /* behind the design: one ring cut into strips, drawn on a canvas by lib/ending.ts */
+  .strips {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .strips-still {
+    position: absolute;
+    right: 8vw;
+    top: 10svh;
+    width: min(80svh, 50vw);
+    height: auto;
+    html.motion & {
+      display: none;
+    }
+    @variant phone {
+      right: 10vw;
+      top: var(--bar);
+      width: min(80vw, 48svh);
+    }
+  }
+  .chapter {
+    position: absolute;
+    left: var(--gutter);
+    bottom: calc(var(--foot) + 92px);
+    @variant phone {
+      inset: auto var(--gutter) calc(118px + var(--dock));
+    }
+  }
+  .chapter-title {
+    font-size: min(5.83vw, 13.5svh);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    @variant phone {
+      font-size: min(11.5vw, 6.4svh, 72px);
+      line-height: 1.06;
+    }
+  }
+  .chapter-text {
+    width: min(340px, 29vw);
+    min-height: 3.1em; /* two lines, so the three titles stand on one line */
+    margin-top: 28px;
+    @variant phone {
+      width: auto;
+      max-width: 30em;
+      margin-top: 14px;
+      color: var(--color-soft);
+    }
+  }
+
+  /* closing: the ring lies across four bands, and each band has moved its piece aside */
+  #closing {
+    --r: min(106.2svh, 76vw);
+    --t: 2.5svh;
+    @variant phone {
+      --r: min(132vw, 76svh);
+      --t: calc(var(--bar) - 1svh);
+    }
+  }
+  .band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    overflow: clip;
+    & picture {
+      position: absolute;
+      left: calc(50% - var(--r) * 0.49 + var(--shift) * var(--r));
+      top: calc(var(--t) - var(--top));
+    }
+    & img {
+      width: var(--r);
+      height: auto;
+    }
+  }
+  .band-0 {
+    --shift: 0;
+    --top: 0px;
+    height: calc(var(--t) + var(--r) * 0.296);
+    background: var(--color-mist);
+  }
+  .band-1 {
+    --shift: 0.267;
+    @variant phone {
+      --shift: 0.38;
+    }
+    --top: calc(var(--t) + var(--r) * 0.295);
+    top: var(--top);
+    height: calc(var(--r) * 0.194);
+    background: #d5dade;
+  }
+  .band-2 {
+    --shift: -0.29;
+    @variant phone {
+      --shift: -0.47;
+    }
+    --top: calc(var(--t) + var(--r) * 0.488);
+    top: var(--top);
+    height: calc(var(--r) * 0.222);
+    background: var(--color-ink);
+  }
+  .band-3 {
+    --shift: 0.07;
+    --top: calc(var(--t) + var(--r) * 0.709);
+    top: var(--top);
+    bottom: 0;
+    background: var(--color-mist);
+  }
+  .band-word {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    font-size: calc(var(--r) * 0.198);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    @variant phone {
+      font-size: calc(var(--r) * 0.17);
+    }
+    .band-1 & {
+      left: var(--gutter);
+    }
+    .band-2 & {
+      right: var(--gutter);
+      color: var(--color-mist);
+    }
+  }
+  .closing-text {
+    position: absolute;
+    left: var(--gutter);
+    bottom: var(--foot);
+    width: 290px;
+    @variant phone {
+      bottom: calc(96px + var(--dock));
+    }
+  }
+  .closing-button {
+    position: absolute;
+    right: var(--gutter);
+    bottom: var(--foot);
+    @variant phone {
+      inset: auto var(--gutter) calc(24px + var(--dock));
+    }
+  }
+
+  /* footer: the name across eight strips that never quite line up */
+  .slices {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .slice {
+    --word: var(--color-mist);
+    position: relative;
+    overflow: clip;
+    margin-right: -1px; /* no hairline between two strips */
+    background: var(--color-ink);
+    &:nth-child(even) {
+      background: #22272d;
+    }
+    &.slice-lit {
+      --word: var(--color-ink);
+      background: var(--color-mist);
+      /* where the credits or the navigation would cross it, the light stays below them */
+      @media (max-width: 1100px) {
+        background: linear-gradient(var(--color-ink) 55%, var(--color-mist) 0);
+      }
+      @variant phone {
+        background: linear-gradient(
+          var(--color-ink) 62svh,
+          var(--color-mist) 0 calc(100svh - var(--dock)),
+          var(--color-ink) 0
+        );
+      }
+    }
+  }
+  .slice-word {
+    position: absolute;
+    left: calc(var(--k) * -100%);
+    bottom: 11svh;
+    width: 800%;
+    color: var(--word);
+    font-size: min(16.9vw, 40svh);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-align: center;
+    white-space: nowrap;
+    transform: translateY(calc(var(--off) * 1svh));
+    & br {
+      display: none;
+    }
+    @variant phone {
+      bottom: calc(var(--dock) + 4svh);
+      font-size: min(27vw, 15svh);
+      line-height: 1;
+      transform: translateY(calc(var(--off) * 0.35svh));
+      & br {
+        display: block;
+      }
+    }
+  }
+  .credits {
+    position: absolute;
+    inset: 130px var(--gutter) auto;
+    font-size: 14px;
+    line-height: 1.6;
+    @media (max-height: 640px) {
+      top: calc(var(--bar) + 12px);
+    }
+    & > * {
+      position: absolute;
+      top: 0;
+    }
+    /* the columns stay clear of the lit strip */
+    & > :nth-child(1) {
+      width: 18vw;
+    }
+    & > :nth-child(2) {
+      left: 20.5vw;
+      width: 19vw;
+    }
+    & > :nth-child(3) {
+      left: 42.5vw;
+    }
+    & > :nth-child(4) {
+      left: calc(77vw - var(--gutter));
+      right: 0;
+    }
+    @variant phone {
+      inset: calc(var(--bar) + 2svh) var(--gutter) auto;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 2svh 20px;
+      & > :nth-child(n) {
+        position: static;
+        width: auto;
+      }
+      & > :nth-child(-n + 2) {
+        grid-column: 1 / -1;
+        max-width: 30em;
+      }
+    }
+    & a {
+      display: inline-block;
+      padding: 3px 0;
+      font-weight: 600;
+      background: linear-gradient(currentColor, currentColor) 0 calc(100% - 3px) / 0 1px no-repeat;
+      transition: background-size 0.5s var(--ease-out-soft);
+      &:hover {
+        background-size: 100% 1px;
+      }
+      &.underlined {
+        background-size: 100% 1px;
+        &:hover {
+          background-size: 0 1px;
+        }
+      }
+    }
+    & ul {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 16px;
+    }
+  }
+
   /* ---------- without the journey: sections stack, nothing is hidden ---------- */
   html:not(.motion) {
     & #details {
@@ -761,6 +1031,25 @@
       --bg: var(--color-ink);
       color: var(--fg);
     }
+    & :is(#behind, #footer) {
+      --fg: var(--color-snow);
+    }
+    & #behind {
+      height: auto;
+      & .copy {
+        position: relative;
+        display: grid;
+        gap: 80px;
+        padding: 26svh var(--gutter) 80px;
+        @variant phone {
+          padding-top: 56svh;
+        }
+      }
+      & .chapter {
+        position: static;
+      }
+    }
+    & .strips,
     & .step-tabs,
     & .switch,
     & .run,
@@ -809,11 +1098,29 @@
     & .late .copy {
       opacity: 0;
     }
-    & .step + .step {
+    & :is(.step + .step, .chapter + .chapter) {
       opacity: 0;
     }
+    /* The last three scenes cover the one before them. */
+    & #behind {
+      z-index: 4;
+    }
+    & #closing {
+      z-index: 5;
+    }
+    & #footer {
+      z-index: 6;
+    }
+    & :is(.strips, .bands, .slices) {
+      visibility: hidden;
+    }
+    & #behind .copy {
+      @variant phone {
+        background: linear-gradient(transparent calc(42svh - var(--dock)), var(--color-ink) calc(58svh - var(--dock)));
+      }
+    }
     & .run {
-      height: 1070svh; /* AT.end in lib/content.ts, plus one screen */
+      height: 1700svh; /* AT.end in lib/content.ts, plus one screen */
     }
     &:not(.ready) :is(.late, .cloth) {
       display: none;
@@ -883,7 +1190,7 @@
         background: linear-gradient(transparent calc(44svh - var(--dock)), #17181c calc(60svh - var(--dock)));
       }
     }
-    & :is(.copy, .hero-plate, .ring-box, .hand, .hand-frame, .hand-ring, .gold) {
+    & :is(.copy, .hero-plate, .ring-box, .hand, .hand-frame, .hand-ring, .gold, .band, .band picture, .slice, .slice-word) {
       will-change: transform, opacity;
     }
   }
@@ -955,6 +1262,15 @@
     }
     .gold-button {
       bottom: 12px;
+    }
+    .chapter {
+      bottom: 74px;
+    }
+    .chapter-title {
+      font-size: 10.5svh;
+    }
+    .chapter-text {
+      margin-top: 14px;
     }
     .colors-title {
       top: var(--bar);

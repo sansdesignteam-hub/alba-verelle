@@ -2,8 +2,10 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PHONE } from "@/components/Picture";
 import { AT, golds, mailto } from "./content";
+import { ending } from "./ending";
 import { handStage, onFinger, poseHand } from "./hand";
 import { ringPlayer } from "./ring";
+import { all, clamp, ease, get, press, show, showCopy, swell, visit } from "./stage";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,12 +24,6 @@ const FRAME = { stone: 22, setting: 50, band: 84, worn: 108 };
 /** The ring finger in the hand photo (1600 px wide): 8.7 px is 1 mm, and the ring rests at `base`. */
 const PHOTO = { width: 1600, mm: 8.8, tip: [548, 1675], bend: [680, 1328], base: [812, 1008], turn: [18.5, 23] };
 
-const clamp = gsap.utils.clamp(0, 1);
-/** 0 before a, 1 after b, eased in between. */
-const ease = (v: number, a: number, b: number) => {
-  const t = clamp((v - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
 /** Gradients as [place, strength]. */
 type Stops = readonly (readonly [number, number])[];
 const SHADE: Stops = [[0, 1], [0.18, 0.86], [0.5, 0.5], [0.82, 0.14], [1, 0]];
@@ -64,34 +60,6 @@ function glow(canvas: HTMLCanvasElement, stops: Stops) {
   stops.forEach(([place, strength]) => gradient.addColorStop(place, `rgb(255 255 255 / ${strength})`));
   context.fillStyle = gradient;
   context.fillRect(-1, -1, 2, 2);
-}
-
-/** Rises from a to the middle and falls back at b. */
-const swell = (v: number, a: number, b: number) => Math.sin(Math.PI * clamp((v - a) / (b - a))) ** 2;
-/** Comes in over a..b and leaves over c..d. */
-const visit = (v: number, a: number, b: number, c: number, d: number) => ease(v, a, b) * (1 - ease(v, c, d));
-
-const get = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
-const all = <T extends HTMLElement>(selector: string) => [...document.querySelectorAll<T>(selector)];
-
-function show(el: HTMLElement, opacity: number, transform?: string) {
-  el.style.opacity = opacity.toFixed(3);
-  el.style.visibility = opacity < 0.005 ? "hidden" : "visible";
-  if (transform !== undefined) el.style.transform = transform;
-}
-
-/** Copy holds links and buttons, so it stays in the Tab order while it is out of view. */
-function showCopy(el: HTMLElement, opacity: number, transform = "none") {
-  el.style.opacity = opacity.toFixed(3);
-  el.style.transform = transform;
-  el.classList.toggle("live", opacity > 0.6);
-}
-
-function press(buttons: HTMLElement[], active: number) {
-  buttons.forEach((button, i) => {
-    const value = String(i === active);
-    if (button.getAttribute("aria-pressed") !== value) button.setAttribute("aria-pressed", value);
-  });
 }
 
 export function startJourney() {
@@ -140,7 +108,7 @@ export function startJourney() {
   const links = all(".nav-links a");
 
   const state = { v: 0 };
-  const pointer = { x: 0, y: 0 };
+  const pointer = { x: 0, y: 0, on: 0 }; // `on` is 1 while the mouse is over the page
   let W = 1;
   let H = 1;
   let side = 1;
@@ -153,6 +121,7 @@ export function startJourney() {
   let spots = { hero: [0, 0, 1], dive: [0, 0, 1], stone: [0, 0, 1], setting: [0, 0, 1], band: [0, 0, 1] };
   let photo = { left: 0, top: 0, scale: 1 };
   const player = ringPlayer(el.canvas, () => render(), signal);
+  const end = ending(player, () => render(), still);
   // Made on the way to the hand, so it costs nothing while the page opens.
   let stage: ReturnType<typeof handStage>;
   let staged = still;
@@ -180,7 +149,7 @@ export function startJourney() {
         ? `color-mix(in oklab, ${MIST} ${morning * 100}%, ${INK})`
         : `radial-gradient(circle farthest-corner at ${from[0].toFixed(0)}px ${from[1].toFixed(0)}px in oklab, ${MIST} ${morning * 160 - 60}%, ${INK} ${morning * 160}%)`;
     else el.wash.style.background = morning === 1 ? MIST : `color-mix(in oklab, ${INK} ${shadow * 100}%, ${MIST})`;
-    const isDark = v >= DUSK.nav && morning < 0.5;
+    const isDark = v < 9.7 ? v >= DUSK.nav && morning < 0.5 : end.dark(v);
     if (dark !== isDark) {
       dark = isDark;
       root.style.setProperty("--bg", dark ? INK : MIST);
@@ -229,7 +198,7 @@ export function startJourney() {
     const move = (x: number, y: number, scale = 1) =>
       `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
     castShadow(v);
-    const section = v < 0.6 ? -1 : v < 3.6 ? 0 : v < 6.85 ? 1 : 2;
+    const section = v < 0.6 ? -1 : v < 3.6 ? 0 : v < 6.85 ? 1 : v < 10.2 ? 2 : 9; // 9: no link leads there
     if (section !== here) {
       here = section;
       links.forEach((link, i) => {
@@ -391,7 +360,7 @@ export function startJourney() {
 
     // Golds: three rings on a turntable
     const colorsIn = ease(v, 6.85, 7.15);
-    showCopy(el.colors, colorsIn);
+    showCopy(el.colors, v < 10.7 ? colorsIn : 0);
     const fan = still ? 1 : ease(v, 6.85, 7.58); // they swing out of one point
     const turn = ease(v, 7.78, 8.28) + ease(v, 8.73, 9.2);
     const active = Math.round(turn);
@@ -420,6 +389,7 @@ export function startJourney() {
       press(goldTabs, active);
       el.ask.href = mailto(`Ask about this gold (${golds[active].name})`);
     }
+    end.render(v, pointer);
   }
 
   function measure() {
@@ -464,6 +434,7 @@ export function startJourney() {
       top: el.handFrame.offsetTop,
       scale: el.handFrame.offsetWidth / PHOTO.width,
     };
+    end.measure(W, H, isPhone, bar);
   }
 
   measure();
@@ -536,11 +507,13 @@ export function startJourney() {
     const settle = { duration: 0.9, ease: "power3", onUpdate: render };
     const toX = gsap.quickTo(pointer, "x", settle);
     const toY = gsap.quickTo(pointer, "y", { duration: 0.9, ease: "power3" });
+    const toOn = gsap.quickTo(pointer, "on", { duration: 0.9, ease: "power3" });
     window.addEventListener(
       "pointermove",
       (event) => {
         toX(-(event.clientX / W - 0.5) * 2);
         toY(-(event.clientY / H - 0.5) * 2);
+        toOn(1);
       },
       { signal, passive: true },
     );
@@ -549,6 +522,7 @@ export function startJourney() {
       () => {
         toX(0);
         toY(0);
+        toOn(0);
       },
       { signal },
     );
