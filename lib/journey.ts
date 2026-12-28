@@ -20,7 +20,7 @@ const MM = 28;
 const FRAME = { stone: 22, setting: 50, band: 84, worn: 108 };
 
 /** The ring finger in the hand photo (1600 px wide): 8.7 px is 1 mm, and the ring rests at `base`. */
-const PHOTO = { width: 1600, mm: 8.7, tip: [505, 1700], bend: [672, 1337], base: [852, 985] };
+const PHOTO = { width: 1600, mm: 8.8, tip: [548, 1675], bend: [680, 1328], base: [812, 1008], turn: [18.5, 23] };
 
 const clamp = gsap.utils.clamp(0, 1);
 /** 0 before a, 1 after b, eased in between. */
@@ -291,7 +291,7 @@ export function startJourney() {
     // At the fingertip the hand takes the ring over: from there it moves inside the photo, around the finger.
     const onHand = still || v >= 4.02;
     fingers.forEach((part) => (part.style.visibility = onHand ? "inherit" : "hidden"));
-    const turned = still ? 27 : 24.5 + 2.5 * slide;
+    const turned = still ? PHOTO.turn[1] : PHOTO.turn[0] + (PHOTO.turn[1] - PHOTO.turn[0]) * slide;
     worn.forEach((part, i) => {
       if (!onHand || moving) return;
       const [x, y] = still ? [0, 0] : [along(0, slide) * photo.scale, along(1, slide) * photo.scale];
@@ -325,7 +325,7 @@ export function startJourney() {
     const heroRing = drawn ? (v < 0.1 ? 1 : 0) : 1 - ease(v, 0.2, 0.6);
     show(el.ring, heroRing, still ? "none" : move(px * 5, py * 3));
     const drift = still ? 0 : (5 + 3 * ease(v, 0.1, 0.78)) * (1 - ease(v, 3.4, 4.02));
-    const roll = still ? 0 : (24.5 + tip.angle) * ease(v, 3.4, 4.02);
+    const roll = still ? 0 : (PHOTO.turn[0] + tip.angle) * ease(v, 3.4, 4.02);
     show(
       el.traveller,
       still || !drawn ? visit(v, 0.7, 1, 3.4, 3.75) : v < 0.1 || onHand ? 0 : 1,

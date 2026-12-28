@@ -461,7 +461,7 @@
     top: -5svh;
     width: var(--photo);
     aspect-ratio: 1600 / 2000;
-    transform-origin: 53.25% 49.25%; /* the ring */
+    transform-origin: 50.75% 50.4%; /* the ring */
     @variant phone {
       --photo: min(112vw, (100svh - 305px) * 0.93); /* the fingertips end above the words */
       right: -4vw;
@@ -492,11 +492,11 @@
   }
   .hand-ring {
     position: absolute;
-    left: 56.5%;
-    top: 18.5%;
-    width: 30.45%;
+    left: 51.5%;
+    top: 20.8%;
+    width: 30.8%;
     height: auto;
-    transform: translate(-50%, -50%) rotate(27deg);
+    transform: translate(-50%, -50%) rotate(23deg);
   }
   .hand-day {
     opacity: 0;
