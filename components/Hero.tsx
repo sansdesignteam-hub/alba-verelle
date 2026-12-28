@@ -14,11 +14,11 @@ export function Hero() {
           className="hero-plate"
         />
         {/* The shadow and the reflection of the ring, which leave with it */}
-        <Picture name="hero-mirror" sizes="max(27vw, 47svh)" alt="" priority className="hero-mirror" />
+        <Picture name="hero-mirror" sizes="max(27vw, 47svh)" alt="" className="hero-mirror" />
         <div className="hero-fog" />
         <Picture
           name="ring-hero"
-          sizes="(max-width: 760px) 40svh, max(31vw, 55svh)"
+          sizes="(max-width: 760px) and (orientation: portrait) 40svh, max(31vw, 55svh)"
           alt="Yellow gold ring with one emerald-cut stone, standing on a dark stone in still water"
           priority
           className="hero-ring"

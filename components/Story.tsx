@@ -2,8 +2,8 @@ import { AT } from "@/lib/content";
 import { Picture } from "./Picture";
 
 // Large enough for the close-up, when the ring slides on.
-const handSizes = "(max-width: 760px) 150vw, 120svh";
-const wornSizes = "(max-width: 760px) 24vw, 19svh";
+const handSizes = "(max-width: 760px) and (orientation: portrait) 150vw, 120svh";
+const wornSizes = "(max-width: 760px) and (orientation: portrait) 24vw, 19svh";
 
 export function Story() {
   return (

@@ -3,9 +3,9 @@ import { Lines } from "./Lines";
 import { Picture } from "./Picture";
 
 const ringSizes = {
-  stone: "(max-width: 760px) 104svh, min(234svh, 132vw)",
-  setting: "(max-width: 760px) 94svh, 180svh",
-  band: "(max-width: 760px) 62svh, 108svh",
+  stone: "(max-width: 760px) and (orientation: portrait) 104svh, min(234svh, 132vw)",
+  setting: "(max-width: 760px) and (orientation: portrait) 94svh, 180svh",
+  band: "(max-width: 760px) and (orientation: portrait) 62svh, 108svh",
 };
 
 export function Details() {

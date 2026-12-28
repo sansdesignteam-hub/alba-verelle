@@ -13,7 +13,7 @@ type Props = {
   imgClassName?: string;
 };
 
-export const PHONE = "(max-width: 760px), (max-width: 1100px) and (orientation: portrait)";
+export const PHONE = "(max-width: 1100px) and (orientation: portrait)";
 
 export function Picture({ name, alt, sizes, phone, priority, className, imgClassName }: Props) {
   const image = images[name];

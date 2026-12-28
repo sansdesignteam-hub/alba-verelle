@@ -2,7 +2,7 @@
 
 /* Phones, and tablets held upright, share one composition. */
 @custom-variant phone {
-  @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  @media (max-width: 1100px) and (orientation: portrait) {
     @slot;
   }
 }
@@ -39,7 +39,7 @@
     @media (max-width: 350px) {
       --gutter: 20px;
     }
-    @media (max-width: 600px) {
+    @media (max-width: 600px) and (orientation: portrait) {
       --bar: 64px;
       --dock: 52px;
     }
@@ -178,11 +178,11 @@
     font-size: 24px;
     font-weight: 400;
     letter-spacing: 0.3em;
-    @media (max-width: 600px) {
+    @media (max-width: 600px) and (orientation: portrait) {
       font-size: 20px;
     }
   }
-  @media (min-width: 601px) and (max-width: 840px) {
+  @media (min-width: 601px) and (max-width: 840px), (max-width: 600px) and (orientation: landscape) {
     /* a smaller row, so the links keep their distance from the name */
     .nav {
       font-size: 11px;
@@ -200,7 +200,7 @@
     gap: clamp(16px, 2.6vw, 32px);
     & a {
       margin-right: -0.16em;
-      @media (max-width: 600px) {
+      @media (max-width: 600px) and (orientation: portrait) {
         margin-right: -0.1em;
       }
       background: linear-gradient(currentColor, currentColor) 0 calc(50% + 11px) / 0 1px no-repeat;
@@ -211,12 +211,12 @@
       }
     }
     & a:last-child {
-      @media (min-width: 601px) {
+      @media (min-width: 601px), (orientation: landscape) {
         position: absolute;
         right: var(--gutter);
       }
     }
-    @media (max-width: 600px) {
+    @media (max-width: 600px) and (orientation: portrait) {
       position: fixed;
       inset: auto 0 0;
       justify-content: space-between;
@@ -294,10 +294,12 @@
     position: absolute;
     inset: 34% auto 14% 0;
     width: 200%; /* two rounds of the same fog */
-    background: url("/masks/fog.webp") 0 0 / 50% 100% repeat-x;
-    animation: drift 90s linear infinite;
+    html.ready & {
+      background: url("/masks/fog.webp") 0 0 / 50% 100% repeat-x;
+      animation: drift 90s linear infinite;
+    }
     @media (prefers-reduced-motion: reduce) {
-      animation: none;
+      animation: none !important;
     }
   }
   .hero-ring {
@@ -682,7 +684,7 @@
         color: var(--color-ink);
       }
     }
-    @media (min-width: 761px) and (orientation: landscape), (min-width: 1101px) {
+    @media (orientation: landscape), (min-width: 1101px) {
       /* On wide screens each name stands under its ring. */
       .tabs & {
         position: absolute;

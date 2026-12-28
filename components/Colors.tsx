@@ -12,7 +12,7 @@ export function Colors() {
           <Picture
             key={gold.name}
             name={gold.image}
-            sizes="(max-width: 760px) 94vw, 434px"
+            sizes="(max-width: 760px) and (orientation: portrait) 94vw, 434px"
             alt={`The ring in ${gold.name.toLowerCase()}`}
             className={`gold gold-${i}`}
           />
