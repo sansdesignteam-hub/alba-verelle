@@ -315,26 +315,27 @@ def fuse(parts, voxel, iterations):
     return body
 
 
-def finger(rig):
-    """An invisible finger. It hides the far side of the band as the ring slides on. Its tip is at the origin, pointing to -Y."""
-    radii = [(0.0, 0.02), (0.6, 2.6), (2.0, 4.6), (4.5, 6.1), (8.0, 7.0), (24.0, 7.9), (60.0, 8.15)]
-    verts, faces, steps = [], [], 64
-    ys = np.concatenate([np.linspace(0, 8, 30) ** 1.0, np.linspace(9, 60, 20)])
-    r = np.interp(ys, [a for a, _ in radii], [b for _, b in radii])
-    for y, k in zip(ys, r):
-        for i in range(steps):
-            t = 2 * math.pi * i / steps
-            verts.append((k * math.cos(t), y, k * 0.92 * math.sin(t)))
-    for j in range(len(ys) - 1):
-        for i in range(steps):
-            m = (i + 1) % steps
-            faces.append((j * steps + i, j * steps + m, (j + 1) * steps + m, (j + 1) * steps + i))
-    obj = mesh_object("finger", verts, faces)
-    obj.is_holdout = True
-    for ray in ("diffuse", "glossy", "transmission", "volume_scatter", "shadow"):
-        setattr(obj, f"visible_{ray}", False)
-    obj.parent = rig
-    return obj
+def front_only(rig):
+    """Turns the ring into a mask: white above the middle of the finger, black below it."""
+    mat = bpy.data.materials.new("front")
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    nodes.clear()
+    place = nodes.new("ShaderNodeTexCoord")
+    place.object = rig
+    axes = nodes.new("ShaderNodeSeparateXYZ")
+    above = nodes.new("ShaderNodeMath")
+    above.operation = "GREATER_THAN"
+    above.inputs[1].default_value = 0
+    glow = nodes.new("ShaderNodeEmission")
+    out = nodes.new("ShaderNodeOutputMaterial")
+    links.new(place.outputs["Object"], axes.inputs[0])
+    links.new(axes.outputs["Z"], above.inputs[0])
+    links.new(above.outputs[0], glow.inputs["Color"])
+    links.new(glow.outputs[0], out.inputs["Surface"])
+    for part in rig.children:
+        part.data.materials.clear()
+        part.data.materials.append(mat)
 
 
 def build(gold="yellow"):

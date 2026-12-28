@@ -10,9 +10,11 @@ const jobs = [
   { name: "ring-stone", file: "ring-stone.png", widths: [900, 1500, 2100], quality: 78 },
   { name: "ring-setting", file: "ring-setting.png", widths: [900, 1700, 2400], quality: 78 },
   { name: "ring-band", file: "ring-band.png", widths: [900, 1300, 1800], quality: 78 },
-  { name: "ring-worn", file: "ring-worn.png", widths: [180, 360, 540], quality: 82 },
-  { name: "hand-night", file: "hand-night.png", widths: [1200, 2048, 2752], quality: 76 },
-  { name: "hand-day", file: "hand-day.png", widths: [1200, 2048, 2752], quality: 76 },
+  { name: "ring-worn", file: "ring-worn.png", widths: [240, 480, 800], quality: 82 },
+  { name: "ring-worn-front", file: "ring-worn-front.png", widths: [240, 480, 800], quality: 82 },
+  { name: "ring-shadow", file: "ring-shadow.png", widths: [240, 480], quality: 70 },
+  { name: "hand-night", file: "hand-night.png", widths: [1200, 2048, 2752, 4128, 5504], quality: 76 },
+  { name: "hand-day", file: "hand-day.png", widths: [1200, 2048, 2752, 4128, 5504], quality: 76 },
   { name: "gold-white", file: "gold-white.png", widths: [480, 760, 1077], quality: 72 },
   { name: "gold-yellow", file: "gold-yellow.png", widths: [480, 760, 1077], quality: 72 },
   { name: "gold-rose", file: "gold-rose.png", widths: [480, 760, 1077], quality: 72 },
@@ -45,5 +47,10 @@ async function build({ name, file, widths, quality }) {
 }
 
 await Promise.all(jobs.map(build));
+
+await mkdir("public/masks", { recursive: true });
+// Masks used by the CSS: the ring finger, and everything but the ring finger.
+for (const name of ["finger", "finger-out"])
+  await sharp(`art/${name}.png`).webp({ quality: 40, alphaQuality: 90 }).toFile(`public/masks/${name}.webp`);
 
 await writeFile("lib/images.json", JSON.stringify(manifest, null, 2) + "\n");

@@ -6,13 +6,13 @@ import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 
 const from = process.argv[2];
 const files = (await readdir(from)).filter((name) => /^motion-\d+\.png$/.test(name)).sort();
-const sizes = [720, 1080];
-const quality = [70, 80]; // phones show the small ones at three pixels per point, where less is enough
+const sizes = [1200, 1800];
+const quality = [68, 74];
 
 const frames = await Promise.all(
   files.map((name) =>
     Promise.all(
-      sizes.map((size, k) => sharp(`${from}/${name}`).resize(size).webp({ quality: quality[k], alphaQuality: 80, effort: 5 }).toBuffer()),
+      sizes.map((size, k) => sharp(`${from}/${name}`).resize({ width: size, withoutEnlargement: true }).webp({ quality: quality[k], alphaQuality: 80, effort: 5 }).toBuffer()),
     ),
   ),
 );

@@ -1,60 +1,105 @@
 import frames from "./frames.json";
 
-/** Order that fills in the turn from coarse to fine, so an early scroll already moves smoothly. */
-const steps = [8, 4, 2, 1];
-const order = [...new Set([frames.count - 1, ...steps.flatMap((step) => [...Array(frames.count).keys()].filter((i) => i % step === 0))])];
-const coarse = order.findIndex((i) => i % 4 !== 0 && i !== frames.count - 1);
+/** Sharp pictures kept ready around the current one: enough to stay ahead of the scroll, not the whole turn. */
+const AHEAD = 9;
+const BEHIND = 4;
+const PREVIEW = 320;
 
-/** The ring as a sequence of pictures, drawn on one canvas. */
-export function ringPlayer(canvas: HTMLCanvasElement, onLoad: () => void, signal: AbortSignal) {
-  const size = canvas.clientWidth * devicePixelRatio > 1100 ? 1080 : 720;
-  const loaded: (HTMLImageElement | undefined)[] = Array(frames.count);
+/** Order that fills in the turn from coarse to fine, so an early scroll already moves. */
+const order = [...new Set([8, 4, 2, 1].flatMap((step) => [...Array(frames.count).keys()].filter((i) => i % step === 0)))];
+
+/** The turning ring as a sequence of pictures, drawn on one canvas. */
+export function ringPlayer(canvas: HTMLCanvasElement, onReady: () => void, signal: AbortSignal) {
+  const large = canvas.clientWidth * devicePixelRatio > 1250 && innerWidth > 760;
+  const size = large ? 1800 : 1200;
   const context = canvas.getContext("2d")!;
   canvas.width = canvas.height = size;
-  let drawn = -1;
 
-  async function load(from: number, to: number) {
-    const queue = order.slice(from, to);
+  const files: (Blob | undefined)[] = Array(frames.count);
+  const previews: (ImageBitmap | undefined)[] = Array(frames.count);
+  const sharp = new Map<number, ImageBitmap | null>(); // null while it is being decoded
+  let current = 0;
+  let direction = 1;
+  let drawn = "";
+  let started = false;
+
+  async function load() {
+    const queue = [...order];
     const worker = async () => {
-      for (let i = queue.shift(); i !== undefined && !signal.aborted; i = queue.shift()) {
-        const image = new Image();
-        image.src = `${frames.base}/${size}-${String(i).padStart(3, "0")}.webp`;
+      for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
         try {
-          await image.decode();
-          loaded[i] = image;
-          onLoad();
+          const answer = await fetch(`${frames.base}/${size}-${String(i).padStart(3, "0")}.webp`, { signal });
+          if (!answer.ok) continue;
+          files[i] = await answer.blob();
+          previews[i] = await createImageBitmap(files[i]!, { resizeWidth: PREVIEW, resizeHeight: PREVIEW, resizeQuality: "medium" });
+          prepare();
+          onReady();
         } catch {
-          // A missing frame is fine: the nearest one stands in for it.
+          // A missing picture is fine: the nearest one stands in for it.
         }
       }
     };
     await Promise.all(Array.from({ length: 6 }, worker));
   }
 
-  let started = false;
-  const start = async () => {
-    if (started) return;
-    started = true;
-    await load(0, coarse);
-    await load(coarse, order.length);
-  };
+  function prepare() {
+    const [from, to] = direction > 0 ? [current - BEHIND, current + AHEAD] : [current - AHEAD, current + BEHIND];
+    for (const [i, bitmap] of sharp)
+      if (bitmap && (i < from || i > to)) {
+        bitmap.close();
+        sharp.delete(i);
+      }
+    const wanted = Array.from({ length: to - from + 1 }, (_, k) => from + k)
+      .filter((i) => files[i] && !sharp.has(i))
+      .sort((a, b) => Math.abs(a - current) - Math.abs(b - current));
+    const busy = [...sharp.values()].filter((bitmap) => !bitmap).length;
+    for (const i of wanted.slice(0, 3 - busy)) {
+      sharp.set(i, null);
+      createImageBitmap(files[i]!).then(
+        (bitmap) => {
+          if (signal.aborted) return bitmap.close();
+          sharp.set(i, bitmap);
+          prepare();
+          if (Math.abs(i - current) < 2) onReady();
+        },
+        () => sharp.delete(i),
+      );
+    }
+  }
+
+  function nearest(list: (i: number) => ImageBitmap | null | undefined, reach: number) {
+    for (let d = 0; d <= reach; d++)
+      for (const i of [current - d, current + d]) {
+        const bitmap = list(i);
+        if (bitmap) return { i, bitmap };
+      }
+  }
+
+  signal.addEventListener("abort", () => {
+    for (const bitmap of [...sharp.values(), ...previews]) bitmap?.close();
+  });
 
   return {
-    start,
-    last: frames.count - 1,
-    /** Draws the loaded frame closest to `frame`. False while nothing has loaded yet. */
+    start() {
+      if (!started) void load();
+      started = true;
+    },
+    /** Draws the picture closest to `frame`. False while nothing has loaded yet. */
     draw(frame: number) {
       const wanted = Math.round(frame);
-      let best = -1;
-      for (let d = 0; d < frames.count && best < 0; d++) {
-        if (loaded[wanted - d]) best = wanted - d;
-        else if (loaded[wanted + d]) best = wanted + d;
+      if (wanted !== current) {
+        direction = Math.sign(wanted - current);
+        current = wanted;
+        prepare();
       }
-      if (best < 0) return false;
-      if (best !== drawn) {
+      const best = nearest((i) => sharp.get(i), 1);
+      const pick = best ?? nearest((i) => previews[i], frames.count);
+      if (!pick) return false;
+      const key = `${pick.i}${best ? "" : "p"}`;
+      if (key !== drawn) {
         context.clearRect(0, 0, size, size);
-        context.drawImage(loaded[best]!, 0, 0);
-        drawn = best;
+        context.drawImage(pick.bitmap, 0, 0, size, size);
+        drawn = key;
       }
       return true;
     },

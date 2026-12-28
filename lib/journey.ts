@@ -10,24 +10,18 @@ const MIST = "#E4E7EA";
 const INK = "#1D2126";
 const SNOW = "#F7F8F9";
 
-/**
- * The page changes color twice into ink and twice back. The new color travels in like light:
- * a bloom from the ring, or a soft sweep. Positions are in screens.
- */
+/** Where the page changes color: the lights go down after the hero, and morning blooms from the hand. */
 const washes = [
-  { from: 0.3, to: 1.05, shape: "stone", color: INK },
+  { from: 0.16, to: 0.72, shape: "dim", color: INK },
   { from: 5.5, to: 6.2, shape: "hand", color: MIST },
 ] as const;
 
 /** The ring pictures are squares of 28 mm. These frames of the turn are the views where the page rests. */
 const MM = 28;
-const FRAME = { stone: 14, setting: 28, band: 58, ready: 72 };
+const FRAME = { stone: 22, setting: 50, band: 84, worn: 108 };
 
-/** The ring finger in the hand photo (2752 px wide): 6.6 px is 1 mm, and the ring rests at `base`. */
-const PHOTO = { width: 2752, mm: 6.6, tip: [1272, 1313], bend: [1360, 965], base: [1402, 862] };
-
-/** Height of the small navigation. */
-const NAV = 76;
+/** The ring finger in the hand photo (2752 px wide): 7.4 px is 1 mm, and the ring rests at `base`. */
+const PHOTO = { width: 2752, mm: 7.4, tip: [1272, 1313], bend: [1360, 965], base: [1402, 862] };
 
 const clamp = gsap.utils.clamp(0, 1);
 /** 0 before a, 1 after b, eased in between. */
@@ -70,7 +64,6 @@ export function startJourney() {
 
   const el = {
     wash: get("#wash"),
-    nav: get("#nav"),
     plate: get(".hero-plate"),
     ring: get(".hero-ring"),
     hero: get("#top .copy"),
@@ -80,7 +73,6 @@ export function startJourney() {
     details: get("#details .copy"),
     hand: get(".hand"),
     handFrame: get(".hand-frame"),
-    worn: get(".hand-ring"),
     glow: get(".hand-glow"),
     day: get(".hand-day"),
     night: get(".hand-night"),
@@ -89,12 +81,15 @@ export function startJourney() {
     ask: get<HTMLAnchorElement>("#ask"),
   };
   const stills = all(".ring-still");
+  const worn = all(".hand-ring");
+  const fingers = all(".finger");
   const steps = all(".step");
   const stepTabs = all(".step-tabs button");
   const lights = all(".switch button");
   const rings = all(".gold");
   const names = all(".gold-name");
   const goldTabs = all(".gold-tab");
+  const links = all(".nav-links a");
 
   const state = { v: 0 };
   const pointer = { x: 0, y: 0 };
@@ -104,9 +99,11 @@ export function startJourney() {
   let isPhone = false;
   let dark: boolean | undefined;
   let gold = -1;
+  let here = -1;
   // Where the ring stands (center, px per mm) in each view, and the size of its box.
   let box = 1;
   let spots = { hero: [0, 0, 1], stone: [0, 0, 1], setting: [0, 0, 1], band: [0, 0, 1] };
+  let closeUp = 1;
   let photo = { left: 0, top: 0, scale: 1 };
   const player = ringPlayer(el.canvas, () => render(), signal);
 
@@ -119,15 +116,9 @@ export function startJourney() {
       if (t >= 1) base = now = wash.color;
       else if (t > 0) {
         if (t >= 0.5) now = wash.color;
-        if (still) layer = `color-mix(in oklab, ${wash.color} ${t * 100}%, ${base})`;
+        if (still || wash.shape === "dim") layer = `color-mix(in oklab, ${wash.color} ${t * 100}%, ${base})`;
         else {
-          const zoom = ease(v, 0.2, 1.05);
-          const at =
-            wash.shape === "stone"
-              ? `${50 + zoom * (isPhone ? 0 : 17)}% ${34 + zoom * (isPhone ? -4 : 16)}%`
-              : isPhone
-                ? "50% 34%"
-                : "52% 54%";
+          const at = isPhone ? "50% 34%" : "52% 54%";
           layer = `radial-gradient(circle farthest-corner at ${at} in oklab, ${wash.color} ${t * 160 - 60}%, ${base} ${t * 160}%)`;
         }
       }
@@ -147,11 +138,18 @@ export function startJourney() {
     const move = (x: number, y: number, scale = 1) =>
       `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
     paintWash(v);
-    el.nav.classList.toggle("small", v > 0.12);
+    const section = v < 0.6 ? -1 : v < 3.6 ? 0 : v < 6.85 ? 1 : 2;
+    if (section !== here) {
+      here = section;
+      links.forEach((link, i) => {
+        if (i === section) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    }
 
     // Hero, then a push-in on the stone
-    const heroOut = 1 - ease(v, 0.1, 0.45);
-    show(el.plate, 1 - ease(v, 0.1, 0.55));
+    const heroOut = 1 - ease(v, 0.04, 0.28);
+    show(el.plate, 1 - ease(v, 0.08, 0.5));
     showCopy(el.hero, heroOut, still ? "none" : move(0, -v * 70));
 
     // Hand: it comes in close, and the camera steps back once the ring is on
@@ -161,27 +159,27 @@ export function startJourney() {
     const handY = still ? 0 : py * 5;
     const panX = close * (isPhone ? 0.08 * W : 0); // keeps the fingertip in view
     const panY = close * (isPhone ? -0.08 : -0.23) * H;
-    const zoom = 1 + (isPhone ? 1.6 : 0.75) * close;
+    const zoom = 1 + (closeUp - 1) * close;
     show(el.hand, visit(v, 3.4, 3.8, 6.75, 7.15), still ? "none" : move(handX, handY));
-    el.handFrame.style.transform = move(panX, panY, zoom);
+    el.handFrame.style.transform = move(panX, panY, zoom / closeUp);
     el.hand.style.setProperty("--close", close.toFixed(3));
-    const worn = still ? 1 : ease(v, 4.74, 4.82);
-    el.worn.style.opacity = worn.toFixed(3);
 
     // The ring: one object from the hero to the finger
     const slide = ease(v, 4.02, 4.76);
-    const finger = (axis: 0 | 1) => {
+    const along = (axis: 0 | 1, t: number) => {
       const { tip, bend, base } = PHOTO;
-      const at = (1 - slide) ** 2 * tip[axis] + 2 * slide * (1 - slide) * bend[axis] + slide ** 2 * base[axis];
+      return (1 - t) ** 2 * tip[axis] + 2 * t * (1 - t) * bend[axis] + t ** 2 * base[axis] - base[axis];
+    };
+    const finger = (axis: 0 | 1) => {
       const corner = axis ? photo.top + handY + panY : photo.left + handX + panX;
-      return corner + (base[axis] + (at - base[axis]) * zoom) * photo.scale;
+      return corner + (PHOTO.base[axis] + along(axis, 0) * zoom) * photo.scale;
     };
     const ready = [finger(0), finger(1), PHOTO.mm * photo.scale * zoom];
     const legs: [number[], number[], number, number, number, number][] = [
       [spots.hero, spots.stone, 0, FRAME.stone, 0.12, 1.05],
       [spots.stone, spots.setting, FRAME.stone, FRAME.setting, 1.6, 2.15],
       [spots.setting, spots.band, FRAME.setting, FRAME.band, 2.45, 3.02],
-      [spots.band, ready, FRAME.band, FRAME.ready, 3.4, 4.02],
+      [spots.band, ready, FRAME.band, FRAME.worn, 3.4, 4.02],
     ];
     const [from, to, first, last, a, b] = legs.findLast((leg) => v >= leg[4]) ?? legs[0];
     const step = v < 1.85 ? 0 : v < 2.7 ? 1 : 2;
@@ -189,27 +187,36 @@ export function startJourney() {
     const spot = still
       ? [spots.stone, spots.setting, spots.band][step]
       : [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] * (to[2] / from[2]) ** t];
-    let frame = still ? [FRAME.stone, FRAME.setting, FRAME.band][step] : first + (last - first) * t;
-    // The band passes the fingertip in the first part of the slide; after that its view no longer changes.
-    if (slide > 0) frame = FRAME.ready + (player.last - FRAME.ready) * Math.min((slide * 86) / 60, 1) ** (1 / 1.6);
+    const frame = still ? [FRAME.stone, FRAME.setting, FRAME.band][step] : first + (last - first) * t;
+    // At the fingertip the hand takes the ring over: from there it moves inside the photo, around the finger.
+    const onHand = still || v >= 4.02;
+    fingers.forEach((part) => (part.style.visibility = onHand ? "inherit" : "hidden"));
+    const local = photo.scale * closeUp;
+    const turned = still ? 17 : 13 + 4 * slide;
+    worn.forEach((part, i) => {
+      if (!onHand) return;
+      const [x, y] = still ? [0, 0] : [along(0, slide) * local, along(1, slide) * local];
+      part.style.transform = `translate(-50%, -50%) ${move(x, y)} rotate(${turned.toFixed(2)}deg)`;
+      if (i === 1) part.style.opacity = still ? "1" : ease(slide, 0.05, 0.3).toFixed(3); // its shadow on the skin
+    });
     const drawn = !still && player.draw(frame);
-    const rest = [FRAME.stone, FRAME.setting, FRAME.band].findIndex((at) => Math.abs(at - frame) < 0.02);
+    const rest = [FRAME.stone, FRAME.setting, FRAME.band].findIndex((at) => Math.abs(at - frame) < 0.05);
     stills.forEach((image, i) => image.classList.toggle("on", drawn || still ? i === rest : i === step));
     // Until the first frames are in, the hero picture and the close-ups stand in for the turn.
     const heroRing = drawn ? (v < 0.12 ? 1 : 0) : 1 - ease(v, 0.2, 0.6);
     show(el.ring, heroRing, still ? "none" : move(px * 5, py * 3));
     const drift = still ? 0 : (5 + 3 * ease(v, 0.12, 1.05)) * (1 - ease(v, 3.4, 4.02));
-    const roll = still ? 0 : (13 + 4 * slide) * ease(v, 3.4, 4.02);
+    const roll = still ? 0 : 13 * ease(v, 3.4, 4.02);
     show(
       el.traveller,
-      still || !drawn ? visit(v, 0.7, 1, 3.4, 3.75) : v < 0.12 ? 0 : 1 - ease(v, 4.8, 4.86),
+      still || !drawn ? visit(v, 0.7, 1, 3.4, 3.75) : v < 0.12 || onHand ? 0 : 1,
       `${move(
         spot[0] - box / 2 + px * drift,
         spot[1] - box / 2 + py * drift * 0.6,
         (spot[2] * MM) / box,
       )} rotate(${roll.toFixed(2)}deg)`,
     );
-    show(el.light, visit(v, 0.75, 1.1, 3.4, 3.9));
+    show(el.light, visit(v, 0.6, 1.05, 3.4, 3.9));
     showCopy(el.details, visit(v, 0.85, 1.15, 3.4, 3.7));
     const shown = [1 - ease(v, 1.7, 1.88), visit(v, 1.88, 2.08, 2.55, 2.72), ease(v, 2.72, 2.92)];
     steps.forEach((step, i) => show(step, shown[i], still ? "none" : move(0, (1 - shown[i]) * 24)));
@@ -265,7 +272,10 @@ export function startJourney() {
     isPhone = phone.matches;
     side = W * (isPhone ? 0.66 : 0.3194);
     box = el.traveller.offsetWidth;
-    const room = (isPhone ? 0.585 * H : H) - NAV; // below the navigation, and above the words on phones
+    const css = getComputedStyle(root);
+    const bar = parseFloat(css.getPropertyValue("--bar")); // the navigation, at the top and on phones at the bottom
+    const dock = parseFloat(css.getPropertyValue("--dock"));
+    const room = (isPhone ? 0.585 * H - dock : H) - bar; // below the navigation, and above the words on phones
     const plate = el.ring.offsetParent as HTMLElement; // centered with a transform, which offsets leave out
     const size = el.ring.offsetWidth;
     spots = {
@@ -276,20 +286,23 @@ export function startJourney() {
       ],
       ...(isPhone
         ? {
-            stone: [0.5 * W, 81 + room / 2, room / 23],
-            setting: [0.5 * W, 0.53 * H, room / 14.7],
-            band: [0.5 * W, 81 + room / 2, room / 23],
+            stone: [0.5 * W, bar + 5 + room / 2, room / 23],
+            setting: [0.5 * W, 0.53 * H - dock, room / 14.7],
+            band: [0.5 * W, bar + 5 + room / 2, room / 23],
           }
         : {
-            stone: [0.7 * W, NAV + 0.514 * room, Math.min(0.0492 * room, 0.0265 * W)],
-            setting: [0.7 * W, NAV + 0.952 * room, Math.min(0.071 * room, 0.0385 * W)],
-            band: [0.7 * W, NAV + 0.491 * room, Math.min(0.0424 * room, 0.023 * W)],
+            stone: [0.7 * W, bar + 0.514 * room, Math.min(0.0492 * room, 0.0265 * W)],
+            setting: [0.7 * W, bar + 0.9 * room, Math.min(0.0635 * room, 0.0345 * W)],
+            band: [0.7 * W, bar + 0.491 * room, Math.min(0.0424 * room, 0.023 * W)],
           }),
     };
+    // The photo is laid out at the size of the close-up, around the place of the ring.
+    closeUp = isPhone ? 2 : 1.6;
+    const scale = el.handFrame.offsetWidth / closeUp / PHOTO.width;
     photo = {
-      left: el.handFrame.offsetLeft,
-      top: el.handFrame.offsetTop,
-      scale: el.handFrame.offsetWidth / PHOTO.width,
+      left: el.handFrame.offsetLeft + PHOTO.base[0] * scale * (closeUp - 1),
+      top: el.handFrame.offsetTop + PHOTO.base[1] * scale * (closeUp - 1),
+      scale,
     };
   }
 
@@ -321,7 +334,7 @@ export function startJourney() {
   render();
   if (!still) {
     // The frames wait until the first picture is on screen, so they never slow it down.
-    const load = () => void player.start();
+    const load = () => player.start();
     if (document.readyState === "complete") setTimeout(load, 300);
     else addEventListener("load", () => setTimeout(load, 300), { once: true, signal });
     addEventListener("scroll", load, { once: true, signal, passive: true });

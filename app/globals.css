@@ -30,6 +30,16 @@
     /* The journey changes these two as the color of the page changes. */
     --fg: var(--color-ink);
     --bg: var(--color-mist);
+    /* The navigation: a row at the top and, on phones, one at the bottom. */
+    --bar: 76px;
+    --dock: 0px;
+    @media (max-width: 600px) {
+      --bar: 64px;
+      --dock: 52px;
+    }
+    @media (max-height: 520px) {
+      --bar: 56px;
+    }
   }
   html {
     background: var(--color-mist);
@@ -121,115 +131,77 @@
     }
   }
 
-  /* ---------- navigation ---------- */
+  /* ---------- navigation: one quiet row; on phones the links move to the bottom, near the thumb ---------- */
   .nav {
-    --size: clamp(56px, 5.556vw, 112px);
-    --small: 0.3;
     position: absolute;
     z-index: 5;
     inset: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    height: var(--bar);
+    padding: 0 20px;
     color: var(--fg);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 44px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
     transition: color 0.4s;
     pointer-events: none;
     & a {
       pointer-events: auto;
     }
-    @media (max-width: 600px) {
-      --size: 24.4vw;
-      --small: 0.28;
-    }
   }
   .nav-name {
-    display: block;
-    position: relative;
-    height: 1em;
-    margin: 16px 20px 0;
+    grid-area: 1 / 2;
+    margin-right: -0.3em; /* the space after the last letter */
     font-family: var(--font-display);
-    font-size: var(--size);
-    line-height: 1;
-    & span {
-      position: absolute;
-      top: 0;
-      transition:
-        transform 0.7s var(--ease-out-soft),
-        clip-path 0.7s var(--ease-out-soft);
-    }
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
     @media (max-width: 600px) {
-      height: 1.6em;
-      margin-top: 12px;
-      line-height: 0.8;
-    }
-  }
-  .nav-alba {
-    left: 0;
-    transform-origin: 0 0;
-  }
-  .nav-verelle {
-    right: 0;
-    transform-origin: 100% 0;
-    @media (max-width: 600px) {
-      transform: translateY(0.8em);
-    }
-  }
-  .nav-line {
-    inset-inline: 0;
-    height: 2px;
-    background: currentColor;
-    transform: translateY(0.4875em);
-    clip-path: inset(0 calc(3.65em + 32px) 0 calc(2.39em + 32px));
-    @media (max-width: 600px) {
-      transform: translateY(0.39em);
-      clip-path: inset(0 0 0 calc(2.39em + 16px));
+      font-size: 20px;
     }
   }
   .nav-links {
+    grid-area: 1 / 1;
     display: flex;
-    gap: 40px;
-    margin: 0 20px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 44px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    transition: transform 0.7s var(--ease-out-soft);
+    gap: clamp(20px, 2.6vw, 32px);
     & a {
-      margin-right: -0.1em;
+      margin-right: -0.16em;
+      @media (max-width: 600px) {
+        margin-right: -0.1em;
+      }
       background: linear-gradient(currentColor, currentColor) 0 calc(50% + 11px) / 0 1px no-repeat;
-      transition: background-size 0.4s var(--ease-out-soft);
-      white-space: nowrap;
+      transition: background-size 0.5s var(--ease-out-soft);
+      &:hover,
+      &[aria-current] {
+        background-size: calc(100% - 0.16em) 1px;
+      }
     }
-    & a:hover {
-      background-size: 100% 1px;
+    & a:last-child {
+      @media (min-width: 601px) {
+        position: absolute;
+        right: 20px;
+      }
     }
     @media (max-width: 600px) {
+      position: fixed;
+      inset: auto 0 0;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
+      padding: 0 20px env(safe-area-inset-bottom);
+      line-height: calc(var(--dock) - 1px);
+      letter-spacing: 0.1em;
+      border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+      html:not(.motion) & {
+        background: var(--color-mist);
+      }
     }
     @media (max-width: 350px) {
-      font-size: 12px;
       letter-spacing: 0.02em;
-    }
-  }
-  .small {
-    & .nav-alba {
-      transform: scale(var(--small));
-    }
-    & .nav-verelle {
-      transform: scale(var(--small));
-    }
-    & .nav-line {
-      transform: translateY(calc(0.4875em * var(--small)));
-      clip-path: inset(0 calc(3.65em * var(--small) + 16px) 0 calc(2.39em * var(--small) + 16px));
-      @media (max-width: 600px) {
-        transform: translateY(calc(0.39em * var(--small)));
-        clip-path: inset(0 calc(3.65em * var(--small) + 12px) 0 calc(2.39em * var(--small) + 12px));
-      }
-    }
-    & .nav-links {
-      transform: translateY(calc(var(--size) * (var(--small) - 1)));
-      @media (max-width: 600px) {
-        transform: translateY(calc(var(--size) * (0.8 * var(--small) - 1.6)));
-      }
     }
   }
 
@@ -253,7 +225,7 @@
     aspect-ratio: 2752 / 1536;
     transform: translate(-50%, -50%);
     @variant phone {
-      top: 10.5svh;
+      top: calc(10.5svh - var(--dock));
       width: 129.1svh;
       transform: translateX(-50%);
     }
@@ -299,7 +271,7 @@
       margin-right: 0.035em;
     }
     @variant phone {
-      inset: auto 20px 158px;
+      inset: auto 20px calc(158px + var(--dock));
       display: block;
       transform: none;
       font-size: min(16vw, 104px);
@@ -316,7 +288,7 @@
     bottom: 32px;
     width: 260px;
     @variant phone {
-      bottom: 92px;
+      bottom: calc(92px + var(--dock));
       width: 215px;
     }
   }
@@ -325,7 +297,7 @@
     right: 20px;
     bottom: 32px;
     @variant phone {
-      inset: auto 20px 24px;
+      inset: auto 20px calc(24px + var(--dock));
     }
   }
 
@@ -368,7 +340,7 @@
     left: 20px;
     top: 26.17svh;
     @variant phone {
-      inset: auto 20px 142px;
+      inset: auto 20px calc(142px + var(--dock));
     }
   }
   .step-title {
@@ -407,7 +379,7 @@
     gap: 12px;
     @variant phone {
       right: 20px;
-      bottom: 24px;
+      bottom: calc(24px + var(--dock));
       grid-template-columns: repeat(3, 1fr);
     }
     & button[aria-pressed="false"] {
@@ -425,7 +397,7 @@
     content: "";
     position: absolute;
     inset: 0 -30% auto;
-    height: 150px;
+    height: calc(var(--bar) * 1.8);
     background: linear-gradient(var(--color-ink) 30%, rgb(29 33 38 / 0));
     opacity: var(--close, 0);
   }
@@ -450,7 +422,7 @@
     aspect-ratio: 2752 / 1536;
     transform-origin: 50.95% 56.12%; /* the ring */
     @variant phone {
-      top: 0;
+      top: calc(var(--dock) * -0.6);
       left: calc(50vw - 62.1svh);
       width: 117.15svh;
     }
@@ -461,11 +433,27 @@
     width: 100%;
     height: 100%;
   }
+  .finger {
+    /* the part of the photo around the ring finger */
+    position: absolute;
+    left: 39.244%;
+    top: 45.573%;
+    width: 19.622%;
+    height: 48.177%;
+  }
+  .finger-out {
+    -webkit-mask: url(/masks/finger-out.webp) 0 0 / 100% 100%;
+    mask: url(/masks/finger-out.webp) 0 0 / 100% 100%;
+  }
+  .finger-on {
+    -webkit-mask: url(/masks/finger.webp) 0 0 / 100% 100%;
+    mask: url(/masks/finger.webp) 0 0 / 100% 100%;
+  }
   .hand-ring {
     position: absolute;
-    left: 50.95%;
-    top: 56.12%;
-    width: 6.715%;
+    left: 59.63%;
+    top: 21.89%;
+    width: 38.37%;
     height: auto;
     transform: translate(-50%, -50%) rotate(17deg);
   }
@@ -478,7 +466,7 @@
     bottom: 24px;
     @variant phone {
       right: 20px;
-      bottom: 20px;
+      bottom: calc(20px + var(--dock));
     }
   }
   .story-text {
@@ -528,19 +516,19 @@
 
   /* colors: the CSS shows yellow gold in front; the journey turns the table */
   #colors {
-    --ring: min(70.25svh, 42vw);
+    --ring: min(65svh, 42vw);
     --side: 31.94vw;
     @variant phone {
-      --ring: min(59.4svh, 123.5vw);
+      --ring: min(59.4svh - var(--dock), 123.5vw);
       --side: 66vw;
     }
   }
   .colors-title {
     position: absolute;
-    inset: 5.93svh 0 auto;
+    inset: max(var(--bar), 9.5svh) 0 auto;
     text-align: center;
     @variant phone {
-      inset: 96px 20px auto;
+      inset: calc(var(--bar) + 14px) 20px auto;
       text-align: left;
     }
   }
@@ -557,7 +545,7 @@
     }
     @variant phone {
       left: 45.9vw;
-      top: 51svh;
+      top: calc(51svh - var(--dock) * 0.6);
     }
   }
   .gold-0 {
@@ -583,7 +571,7 @@
     background: linear-gradient(rgb(228 231 234 / 0), var(--color-mist) 60%);
     pointer-events: none;
     @variant phone {
-      top: calc(51svh + var(--ring) * 0.3);
+      top: calc(51svh - var(--dock) * 0.6 + var(--ring) * 0.3);
       width: 100%;
     }
   }
@@ -597,7 +585,7 @@
     line-height: 35px;
     pointer-events: none;
     @variant phone {
-      inset: auto 20px 174px;
+      inset: auto 20px calc(174px + var(--dock));
       height: 30px;
       text-align: left;
       font-size: 24px;
@@ -618,7 +606,7 @@
     inset: 0;
     pointer-events: none;
     @variant phone {
-      inset: auto 20px 110px;
+      inset: auto 20px calc(110px + var(--dock));
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
@@ -676,7 +664,7 @@
     translate: -50% 0;
     white-space: nowrap;
     @variant phone {
-      inset: auto 20px 24px;
+      inset: auto 20px calc(24px + var(--dock));
       translate: none;
     }
   }
@@ -765,9 +753,23 @@
       left: 0;
       top: 0;
       /* the largest size it is shown at, so it is only ever scaled down */
-      width: min(180svh, 108vw);
+      width: min(162svh, 98vw);
       @variant phone {
         width: 94svh;
+      }
+    }
+    /* Laid out at the size of the close-up and scaled down from there, so it stays sharp. */
+    & .hand-frame {
+      --zoom: 1.6;
+      --w: max(100vw, 179.17svh);
+      width: calc(var(--w) * var(--zoom));
+      left: calc(min(0px, (100vw - 177.8svh) * 0.5) - var(--w) * 0.5095 * (var(--zoom) - 1));
+      top: calc(min(0px, (100svh - 55.81vw) * 0.5) - var(--w) * 0.5581 * 0.5612 * (var(--zoom) - 1));
+      @variant phone {
+        --zoom: 2;
+        --w: 117.15svh;
+        left: calc(50vw - 62.1svh - var(--w) * 0.5095 * (var(--zoom) - 1));
+        top: calc(var(--dock) * -0.6 - var(--w) * 0.5581 * 0.5612 * (var(--zoom) - 1));
       }
     }
     & .ring-motion {
@@ -783,54 +785,51 @@
     /* On phones the words stand over the lower part of the ring. */
     & #details .copy {
       @variant phone {
-        background: linear-gradient(transparent 44svh, var(--color-ink) 60svh);
+        background: linear-gradient(transparent calc(44svh - var(--dock)), var(--color-ink) calc(60svh - var(--dock)));
       }
     }
-    & :is(.copy, .hero-plate, .ring-box, .hand, .hand-frame, .gold) {
+    & :is(.copy, .hero-plate, .ring-box, .hand, .hand-frame, .hand-ring, .gold) {
       will-change: transform, opacity;
     }
   }
 
   /* short phones */
-  @media (max-width: 600px) and (max-height: 640px) and (orientation: portrait) {
-    .nav {
-      --size: 19vw;
-    }
+  @media (max-width: 600px) and (max-height: 700px) and (orientation: portrait) {
     .hero-frame {
-      top: 9svh;
+      top: calc(9svh - var(--dock));
       width: 112svh;
     }
     .hero-title {
-      bottom: 138px;
+      bottom: calc(138px + var(--dock));
       font-size: 42px;
     }
     .hero-text {
-      bottom: 84px;
+      bottom: calc(84px + var(--dock));
     }
     .step {
-      bottom: 98px;
+      bottom: calc(98px + var(--dock));
     }
     .step-count {
       display: none;
     }
     .step-tabs {
-      bottom: 12px;
+      bottom: calc(12px + var(--dock));
     }
     .step-title,
     .colors-title {
       font-size: 28px;
     }
     .colors-title {
-      top: 84px;
+      top: var(--bar);
     }
     #colors {
-      --ring: 46svh;
+      --ring: 40svh;
     }
     .gold {
-      top: 47svh;
+      top: 43svh;
     }
     .gold-fade {
-      top: calc(47svh + var(--ring) * 0.3);
+      top: calc(43svh + var(--ring) * 0.3);
     }
   }
 
@@ -839,10 +838,6 @@
     body {
       font-size: 15px;
       line-height: 1.45;
-    }
-    .nav {
-      --size: 56px;
-      --small: 0.4;
     }
     .step {
       top: 92px;
@@ -867,7 +862,7 @@
       bottom: 12px;
     }
     .colors-title {
-      top: 40px;
+      top: var(--bar);
       font-size: 28px;
     }
     #colors {

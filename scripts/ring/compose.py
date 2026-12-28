@@ -40,14 +40,25 @@ def gold(name, file):
 
 
 def worn():
-    """The ring on the finger, with the shadow that it throws on the skin."""
-    ring = Image.open(f"{RENDERS}/stills-004.png").convert("RGBA").resize((1200, 1200), Image.LANCZOS)
-    canvas = Image.new("RGBA", ring.size, (0, 0, 0, 0))
-    for blur, dx, dy, strength in [(10, 4, 14, 0.5), (34, 10, 34, 0.32)]:
-        shadow = alpha_only(ring, (62, 30, 16), strength).filter(ImageFilter.GaussianBlur(blur))
-        canvas.alpha_composite(shadow.transform(ring.size, Image.AFFINE, (1, 0, -dx, 0, 1, -dy)))
-    canvas.alpha_composite(ring)
-    canvas.save(f"{ART}ring-worn.png")
+    """The ring on the finger, in the parts that lie behind it, on it, and in front of it."""
+    ring = Image.open(f"{RENDERS}/worn.png").convert("RGBA").resize((1200, 1200), Image.LANCZOS)
+    front = Image.open(f"{RENDERS}/front-000.png").convert("RGBA").resize(ring.size, Image.LANCZOS)
+    # So small, the stone needs more light to read as a diamond: lift everything that is not gold.
+    rgb = np.asarray(ring).astype(np.float32)
+    grey = 1 - np.clip((rgb[..., :3].max(-1) - rgb[..., :3].min(-1)) / (rgb[..., :3].max(-1) + 1) / 0.3, 0, 1)
+    lifted = 255 * (rgb[..., :3] / 255) ** 0.6
+    rgb[..., :3] += (lifted - rgb[..., :3]) * grey[..., None]
+    ring = Image.fromarray(rgb.astype(np.uint8))
+    ring.save(f"{ART}ring-worn.png")  # goes behind the finger
+    half = np.asarray(ring).copy()
+    half[..., 3] = (half[..., 3] * (np.asarray(front)[..., 0] / 255.0)).astype(np.uint8)
+    half = Image.fromarray(half)
+    half.save(f"{ART}ring-worn-front.png")
+    skin = Image.new("RGBA", ring.size, (62, 30, 16, 0))
+    for blur, dx, dy, strength in [(9, 3, 16, 0.6), (34, 8, 40, 0.42)]:
+        shadow = alpha_only(half, (62, 30, 16), strength).filter(ImageFilter.GaussianBlur(blur))
+        skin.alpha_composite(shadow.transform(ring.size, Image.AFFINE, (1, 0, -dx, 0, 1, -dy)))
+    skin.save(f"{ART}ring-shadow.png")
 
 
 for name, still in [("hero", 0), ("stone", 1), ("setting", 2), ("band", 3)]:

@@ -1,6 +1,10 @@
 import { AT } from "@/lib/content";
 import { Picture } from "./Picture";
 
+// Large enough for the close-up, when the ring slides on.
+const handSizes = "(max-width: 760px) 150svh, max(160vw, 287svh)";
+const wornSizes = "(max-width: 760px) 18svh, max(13vw, 23svh)";
+
 export function Story() {
   return (
     <section id="story" className="scene late bg-ink" data-at={AT.night}>
@@ -9,19 +13,28 @@ export function Story() {
         <div className="hand-frame">
           <Picture
             name="hand-day"
-            sizes="(max-width: 760px) 118svh, max(100vw, 179svh)"
+            sizes={handSizes}
             alt=""
             className="contents"
             imgClassName="hand-photo hand-day"
           />
           <Picture
             name="hand-night"
-            sizes="(max-width: 760px) 118svh, max(100vw, 179svh)"
+            sizes={handSizes}
             alt="Hand in evening light, wearing the ring"
             className="contents"
             imgClassName="hand-photo hand-night"
           />
-          <Picture name="ring-worn" sizes="180px" alt="" className="contents" imgClassName="hand-ring" />
+          {/* The band goes around the finger: its lower half is hidden by it, its upper half lies on it. */}
+          <div className="finger finger-out">
+            <Picture name="ring-worn" sizes={wornSizes} alt="" className="contents" imgClassName="hand-ring" />
+          </div>
+          <div className="finger finger-on">
+            <Picture name="ring-shadow" sizes={wornSizes} alt="" className="contents" imgClassName="hand-ring" />
+          </div>
+          <div className="finger">
+            <Picture name="ring-worn-front" sizes={wornSizes} alt="" className="contents" imgClassName="hand-ring" />
+          </div>
         </div>
       </div>
       <div className="copy text-fg" data-copy>

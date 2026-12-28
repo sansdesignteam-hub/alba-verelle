@@ -44,23 +44,37 @@
   "ring-worn": {
     "width": 1200,
     "height": 1200,
-    "avif": "/img/ring-worn-180.c0233a94.avif 180w, /img/ring-worn-360.c8402fe4.avif 360w, /img/ring-worn-540.bc7c8997.avif 540w",
-    "webp": "/img/ring-worn-180.2c388585.webp 180w, /img/ring-worn-360.272fcbc3.webp 360w, /img/ring-worn-540.3b7b9968.webp 540w",
-    "src": "/img/ring-worn-540.3b7b9968.webp"
+    "avif": "/img/ring-worn-240.ab1dffd3.avif 240w, /img/ring-worn-480.1dec0346.avif 480w, /img/ring-worn-800.18a8eb13.avif 800w",
+    "webp": "/img/ring-worn-240.30ceb0eb.webp 240w, /img/ring-worn-480.dc75e7cc.webp 480w, /img/ring-worn-800.64346493.webp 800w",
+    "src": "/img/ring-worn-800.64346493.webp"
+  },
+  "ring-worn-front": {
+    "width": 1200,
+    "height": 1200,
+    "avif": "/img/ring-worn-front-240.a375d804.avif 240w, /img/ring-worn-front-480.cd58ee5f.avif 480w, /img/ring-worn-front-800.6ab78237.avif 800w",
+    "webp": "/img/ring-worn-front-240.75bce722.webp 240w, /img/ring-worn-front-480.bf5618b0.webp 480w, /img/ring-worn-front-800.8b907728.webp 800w",
+    "src": "/img/ring-worn-front-800.8b907728.webp"
+  },
+  "ring-shadow": {
+    "width": 1200,
+    "height": 1200,
+    "avif": "/img/ring-shadow-240.bddba279.avif 240w, /img/ring-shadow-480.9bc4bf9d.avif 480w",
+    "webp": "/img/ring-shadow-240.21db6705.webp 240w, /img/ring-shadow-480.1fbc25e0.webp 480w",
+    "src": "/img/ring-shadow-480.1fbc25e0.webp"
   },
   "hand-night": {
-    "width": 2752,
-    "height": 1536,
-    "avif": "/img/hand-night-1200.e4dfbb85.avif 1200w, /img/hand-night-2048.0c9a1fbb.avif 2048w, /img/hand-night-2752.8123be61.avif 2752w",
-    "webp": "/img/hand-night-1200.b821f1f6.webp 1200w, /img/hand-night-2048.024fec86.webp 2048w, /img/hand-night-2752.f828ee65.webp 2752w",
-    "src": "/img/hand-night-2752.f828ee65.webp"
+    "width": 5504,
+    "height": 3072,
+    "avif": "/img/hand-night-1200.73999bd0.avif 1200w, /img/hand-night-2048.7b4c499e.avif 2048w, /img/hand-night-2752.d4af40c3.avif 2752w, /img/hand-night-4128.6a9ec5b6.avif 4128w, /img/hand-night-5504.78ab7362.avif 5504w",
+    "webp": "/img/hand-night-1200.d2141c2f.webp 1200w, /img/hand-night-2048.b1ba68b5.webp 2048w, /img/hand-night-2752.94f28d9e.webp 2752w, /img/hand-night-4128.71d30baa.webp 4128w, /img/hand-night-5504.d94c355d.webp 5504w",
+    "src": "/img/hand-night-5504.d94c355d.webp"
   },
   "hand-day": {
-    "width": 2752,
-    "height": 1536,
-    "avif": "/img/hand-day-1200.127417ef.avif 1200w, /img/hand-day-2048.78b9ffd6.avif 2048w, /img/hand-day-2752.e53baaeb.avif 2752w",
-    "webp": "/img/hand-day-1200.0fe96b4b.webp 1200w, /img/hand-day-2048.958df037.webp 2048w, /img/hand-day-2752.cb425c1d.webp 2752w",
-    "src": "/img/hand-day-2752.cb425c1d.webp"
+    "width": 5504,
+    "height": 3072,
+    "avif": "/img/hand-day-1200.f94d2b82.avif 1200w, /img/hand-day-2048.3f9f6819.avif 2048w, /img/hand-day-2752.fd1570d6.avif 2752w, /img/hand-day-4128.e3be7da8.avif 4128w, /img/hand-day-5504.9f2e1102.avif 5504w",
+    "webp": "/img/hand-day-1200.209a8870.webp 1200w, /img/hand-day-2048.f711660b.webp 2048w, /img/hand-day-2752.5cf62c25.webp 2752w, /img/hand-day-4128.99d7f000.webp 4128w, /img/hand-day-5504.30d870ba.webp 5504w",
+    "src": "/img/hand-day-5504.30d870ba.webp"
   },
   "gold-white": {
     "width": 1077,
