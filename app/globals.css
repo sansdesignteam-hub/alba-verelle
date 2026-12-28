@@ -33,12 +33,19 @@
     /* The navigation: a row at the top and, on phones, one at the bottom. */
     --bar: 76px;
     --dock: 0px;
+    /* The space beside and below the words: 52px beside them from 1280px wide. */
+    --gutter: clamp(24px, 4.07vw, 52px);
+    --foot: 40px;
+    @media (max-width: 350px) {
+      --gutter: 20px;
+    }
     @media (max-width: 600px) {
       --bar: 64px;
       --dock: 52px;
     }
     @media (max-height: 520px) {
       --bar: 56px;
+      --foot: 24px;
     }
   }
   html {
@@ -140,7 +147,7 @@
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     height: var(--bar);
-    padding: 0 20px;
+    padding: 0 var(--gutter);
     color: var(--fg);
     font-size: 12px;
     font-weight: 500;
@@ -165,10 +172,22 @@
       font-size: 20px;
     }
   }
+  @media (min-width: 601px) and (max-width: 840px) {
+    /* a smaller row, so the links keep their distance from the name */
+    .nav {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+    .nav-name {
+      font-size: 20px;
+      letter-spacing: 0.22em;
+      margin-right: -0.22em;
+    }
+  }
   .nav-links {
     grid-area: 1 / 1;
     display: flex;
-    gap: clamp(20px, 2.6vw, 32px);
+    gap: clamp(16px, 2.6vw, 32px);
     & a {
       margin-right: -0.16em;
       @media (max-width: 600px) {
@@ -184,7 +203,7 @@
     & a:last-child {
       @media (min-width: 601px) {
         position: absolute;
-        right: 20px;
+        right: var(--gutter);
       }
     }
     @media (max-width: 600px) {
@@ -192,7 +211,7 @@
       inset: auto 0 0;
       justify-content: space-between;
       gap: 8px;
-      padding: 0 20px env(safe-area-inset-bottom);
+      padding: 0 var(--gutter) env(safe-area-inset-bottom);
       line-height: calc(var(--dock) - 1px);
       letter-spacing: 0.1em;
       border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent);
@@ -260,18 +279,18 @@
   }
   .hero-title {
     position: absolute;
-    inset: 50.9% 20px auto;
+    inset: 50.9% var(--gutter) auto;
     display: flex;
     justify-content: space-between;
     transform: translateY(-50%);
-    font-size: min(10vw, 26svh, 14vw - 5.2svh - 8px); /* the last one keeps it clear of the ring */
+    font-size: min(10vw, 26svh, 14vw - 5.2svh - var(--gutter) * 0.28 - 2.4px); /* the last one keeps it clear of the ring */
     line-height: 1;
     letter-spacing: -0.03em;
     & span:last-child {
       margin-right: 0.035em;
     }
     @variant phone {
-      inset: auto 20px calc(158px + var(--dock));
+      inset: auto var(--gutter) calc(158px + var(--dock));
       display: block;
       transform: none;
       font-size: min(16vw, 104px);
@@ -284,8 +303,8 @@
   }
   .hero-text {
     position: absolute;
-    left: 20px;
-    bottom: 32px;
+    left: var(--gutter);
+    bottom: var(--foot);
     width: 260px;
     @variant phone {
       bottom: calc(92px + var(--dock));
@@ -294,10 +313,10 @@
   }
   .hero-button {
     position: absolute;
-    right: 20px;
-    bottom: 32px;
+    right: var(--gutter);
+    bottom: var(--foot);
     @variant phone {
-      inset: auto 20px calc(24px + var(--dock));
+      inset: auto var(--gutter) calc(24px + var(--dock));
     }
   }
 
@@ -337,10 +356,10 @@
   }
   .step {
     position: absolute;
-    left: 20px;
+    left: var(--gutter);
     top: 26.17svh;
     @variant phone {
-      inset: auto 20px calc(142px + var(--dock));
+      inset: auto var(--gutter) calc(142px + var(--dock));
     }
   }
   .step-title {
@@ -372,13 +391,13 @@
   }
   .step-tabs {
     position: absolute;
-    left: 20px;
-    bottom: 32px;
+    left: var(--gutter);
+    bottom: var(--foot);
     display: grid;
     grid-template-columns: repeat(3, 112px);
     gap: 12px;
     @variant phone {
-      right: 20px;
+      right: var(--gutter);
       bottom: calc(24px + var(--dock));
       grid-template-columns: repeat(3, 1fr);
     }
@@ -480,10 +499,10 @@
   }
   .story-copy {
     position: absolute;
-    left: 20px;
-    bottom: 24px;
+    left: var(--gutter);
+    bottom: var(--foot);
     @variant phone {
-      right: 20px;
+      right: var(--gutter);
       bottom: calc(20px + var(--dock));
     }
   }
@@ -546,7 +565,7 @@
     inset: max(var(--bar), 9.5svh) 0 auto;
     text-align: center;
     @variant phone {
-      inset: calc(var(--bar) + 14px) 20px auto;
+      inset: calc(var(--bar) + 14px) var(--gutter) auto;
       text-align: left;
     }
   }
@@ -603,7 +622,7 @@
     line-height: 35px;
     pointer-events: none;
     @variant phone {
-      inset: auto 20px calc(174px + var(--dock));
+      inset: auto var(--gutter) calc(174px + var(--dock));
       height: 30px;
       text-align: left;
       font-size: 24px;
@@ -624,7 +643,7 @@
     inset: 0;
     pointer-events: none;
     @variant phone {
-      inset: auto 20px calc(110px + var(--dock));
+      inset: auto var(--gutter) calc(110px + var(--dock));
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
@@ -678,11 +697,11 @@
     position: absolute;
     z-index: 3;
     left: 50%;
-    bottom: 40px;
+    bottom: var(--foot);
     translate: -50% 0;
     white-space: nowrap;
     @variant phone {
-      inset: auto 20px calc(24px + var(--dock));
+      inset: auto var(--gutter) calc(24px + var(--dock));
       translate: none;
     }
   }
@@ -697,7 +716,7 @@
         position: relative;
         display: grid;
         gap: 80px;
-        padding: 26svh 20px 0;
+        padding: 26svh var(--gutter) 0;
         @variant phone {
           padding-top: 60svh;
         }
