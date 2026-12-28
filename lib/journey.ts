@@ -68,7 +68,7 @@ export function startJourney() {
     plate: get(".hero-plate"),
     ring: get(".hero-ring"),
     hero: get("#top .copy"),
-    light: get(".ring-light"),
+    light: get(".details-plate"),
     traveller: get("#ring"),
     canvas: get<HTMLCanvasElement>(".ring-motion"),
     details: get("#details .copy"),
@@ -317,6 +317,10 @@ export function startJourney() {
     const bar = parseFloat(css.getPropertyValue("--bar")); // the navigation, at the top and on phones at the bottom
     const dock = parseFloat(css.getPropertyValue("--dock"));
     const room = (isPhone ? 0.585 * H - dock : H) - bar; // below the navigation, and above the words on phones
+    // The first view of the stone. The band is 20.6 mm wide and stays clear of the words on its left.
+    const words = parseFloat(getComputedStyle(get(".step-tabs")).left) + 376;
+    const close = Math.min(0.0642 * H, 0.0361 * W, (0.76 * W - words) / 10.3);
+    const beside = Math.max(0.67 * W, words + 10.3 * close);
     const plate = el.ring.offsetParent as HTMLElement; // centered with a transform, which offsets leave out
     const size = el.ring.offsetWidth;
     spots = {
@@ -327,12 +331,12 @@ export function startJourney() {
       ],
       ...(isPhone
         ? {
-            stone: [0.5 * W, bar + 5 + room / 2, room / 23],
+            stone: [0.5 * W, bar + 5 + room / 2 + 0.1 * room, room / 16.5],
             setting: [0.5 * W, 0.53 * H - dock, room / 14.7],
             band: [0.5 * W, bar + 5 + room / 2, room / 23],
           }
         : {
-            stone: [0.7 * W, bar + 0.514 * room, Math.min(0.0492 * room, 0.0265 * W)],
+            stone: [beside, 0.5 * H + 4.27 * close, close], // the middle of the stone stands at half the height
             setting: [0.7 * W, bar + 0.9 * room, Math.min(0.0635 * room, 0.0345 * W)],
             band: [0.7 * W, bar + 0.491 * room, Math.min(0.0424 * room, 0.023 * W)],
           }),

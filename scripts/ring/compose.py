@@ -1,4 +1,4 @@
-"""Turns the renders into the masters in art/: python compose.py <renders folder>"""
+"""Turns the renders into the masters in art/: python compose.py <renders folder>, after `frames.py <folder> gems stills golds`"""
 import sys
 
 import numpy as np
@@ -16,7 +16,7 @@ def alpha_only(image, color, strength):
 
 def gold(name, file):
     """The ring on a table: a soft shadow under it and its reflection below."""
-    ring = Image.open(f"{RENDERS}/{file}").convert("RGBA")
+    ring = Image.open(f"{RENDERS}/set/{file}").convert("RGBA")
     ring = ring.crop(ring.getbbox())
     width = 838
     ring = ring.resize((width, round(ring.height * width / ring.width)), Image.LANCZOS)
@@ -41,14 +41,8 @@ def gold(name, file):
 
 def worn():
     """The ring on the finger, in the parts that lie behind it, on it, and in front of it."""
-    ring = Image.open(f"{RENDERS}/worn.png").convert("RGBA").resize((1200, 1200), Image.LANCZOS)
+    ring = Image.open(f"{RENDERS}/set/stills-004.png").convert("RGBA").resize((1200, 1200), Image.LANCZOS)
     front = Image.open(f"{RENDERS}/front-000.png").convert("RGBA").resize(ring.size, Image.LANCZOS)
-    # So small, the stone needs more light to read as a diamond: lift everything that is not gold.
-    rgb = np.asarray(ring).astype(np.float32)
-    grey = 1 - np.clip((rgb[..., :3].max(-1) - rgb[..., :3].min(-1)) / (rgb[..., :3].max(-1) + 1) / 0.3, 0, 1)
-    lifted = 255 * (rgb[..., :3] / 255) ** 0.6
-    rgb[..., :3] += (lifted - rgb[..., :3]) * grey[..., None]
-    ring = Image.fromarray(rgb.astype(np.uint8))
     ring.save(f"{ART}ring-worn.png")  # goes behind the finger
     half = np.asarray(ring).copy()
     half[..., 3] = (half[..., 3] * (np.asarray(front)[..., 0] / 255.0)).astype(np.uint8)
@@ -62,7 +56,7 @@ def worn():
 
 
 for name, still in [("hero", 0), ("stone", 1), ("setting", 2), ("band", 3)]:
-    Image.open(f"{RENDERS}/stills-{still:03d}.png").save(f"{ART}ring-{name}.png")
+    Image.open(f"{RENDERS}/set/stills-{still:03d}.png").save(f"{ART}ring-{name}.png")
 worn()
 gold("yellow", "stills-000.png")
 gold("white", "white-000.png")

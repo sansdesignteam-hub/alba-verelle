@@ -13,54 +13,61 @@
     "webp": "/img/hero-plate-phone-640.8a5028d4.webp 640w, /img/hero-plate-phone-960.a4c31423.webp 960w, /img/hero-plate-phone-1400.b44ae457.webp 1400w",
     "src": "/img/hero-plate-phone-1400.b44ae457.webp"
   },
+  "details-plate": {
+    "width": 2064,
+    "height": 1152,
+    "avif": "/img/details-plate-1032.5e98a6e0.avif 1032w, /img/details-plate-2064.13175905.avif 2064w",
+    "webp": "/img/details-plate-1032.2fe00c90.webp 1032w, /img/details-plate-2064.2c928f6c.webp 2064w",
+    "src": "/img/details-plate-2064.2c928f6c.webp"
+  },
   "ring-hero": {
-    "width": 2400,
-    "height": 2400,
-    "avif": "/img/ring-hero-440.af8f93fb.avif 440w, /img/ring-hero-660.8ecbb7e5.avif 660w, /img/ring-hero-900.0ba41e94.avif 900w, /img/ring-hero-1400.7acc54dd.avif 1400w",
-    "webp": "/img/ring-hero-440.a4a7eb6e.webp 440w, /img/ring-hero-660.75007abc.webp 660w, /img/ring-hero-900.d132ba25.webp 900w, /img/ring-hero-1400.6bef37cb.webp 1400w",
-    "src": "/img/ring-hero-1400.6bef37cb.webp"
+    "width": 2880,
+    "height": 2880,
+    "avif": "/img/ring-hero-440.29691fb9.avif 440w, /img/ring-hero-660.671c29ef.avif 660w, /img/ring-hero-900.73c08f1b.avif 900w, /img/ring-hero-1400.9e38fea0.avif 1400w",
+    "webp": "/img/ring-hero-440.8eb097d5.webp 440w, /img/ring-hero-660.eae381e5.webp 660w, /img/ring-hero-900.6b64f677.webp 900w, /img/ring-hero-1400.9eeedb13.webp 1400w",
+    "src": "/img/ring-hero-1400.9eeedb13.webp"
   },
   "ring-stone": {
-    "width": 2400,
-    "height": 2400,
-    "avif": "/img/ring-stone-900.0b39c614.avif 900w, /img/ring-stone-1500.5368b42b.avif 1500w, /img/ring-stone-2100.3dc51d57.avif 2100w",
-    "webp": "/img/ring-stone-900.8cc290dd.webp 900w, /img/ring-stone-1500.0688371e.webp 1500w, /img/ring-stone-2100.ba0442d2.webp 2100w",
-    "src": "/img/ring-stone-2100.ba0442d2.webp"
+    "width": 2880,
+    "height": 2880,
+    "avif": "/img/ring-stone-900.2d407dcc.avif 900w, /img/ring-stone-1500.0a4ee4c3.avif 1500w, /img/ring-stone-2100.fcde3608.avif 2100w, /img/ring-stone-2880.8ececc1e.avif 2880w",
+    "webp": "/img/ring-stone-900.0b87aeeb.webp 900w, /img/ring-stone-1500.96223923.webp 1500w, /img/ring-stone-2100.62226029.webp 2100w, /img/ring-stone-2880.5c2c96a1.webp 2880w",
+    "src": "/img/ring-stone-2880.5c2c96a1.webp"
   },
   "ring-setting": {
-    "width": 2400,
-    "height": 2400,
-    "avif": "/img/ring-setting-900.8f09bcd2.avif 900w, /img/ring-setting-1700.51cba09f.avif 1700w, /img/ring-setting-2400.b133f245.avif 2400w",
-    "webp": "/img/ring-setting-900.f6936be0.webp 900w, /img/ring-setting-1700.82e5c0c9.webp 1700w, /img/ring-setting-2400.183f6296.webp 2400w",
-    "src": "/img/ring-setting-2400.183f6296.webp"
+    "width": 2880,
+    "height": 2880,
+    "avif": "/img/ring-setting-900.7f632592.avif 900w, /img/ring-setting-1700.02de0996.avif 1700w, /img/ring-setting-2400.7e10a865.avif 2400w",
+    "webp": "/img/ring-setting-900.d7bec0a4.webp 900w, /img/ring-setting-1700.9cc651d2.webp 1700w, /img/ring-setting-2400.e93f33f8.webp 2400w",
+    "src": "/img/ring-setting-2400.e93f33f8.webp"
   },
   "ring-band": {
-    "width": 2400,
-    "height": 2400,
-    "avif": "/img/ring-band-900.1ce7788a.avif 900w, /img/ring-band-1300.1d9fab23.avif 1300w, /img/ring-band-1800.3f8ca47b.avif 1800w",
-    "webp": "/img/ring-band-900.306cc352.webp 900w, /img/ring-band-1300.2e815912.webp 1300w, /img/ring-band-1800.06366310.webp 1800w",
-    "src": "/img/ring-band-1800.06366310.webp"
+    "width": 2880,
+    "height": 2880,
+    "avif": "/img/ring-band-900.a0c70f25.avif 900w, /img/ring-band-1300.f3bd80f7.avif 1300w, /img/ring-band-1800.18826aa0.avif 1800w",
+    "webp": "/img/ring-band-900.91b57b76.webp 900w, /img/ring-band-1300.aced5213.webp 1300w, /img/ring-band-1800.03b1b4ba.webp 1800w",
+    "src": "/img/ring-band-1800.03b1b4ba.webp"
   },
   "ring-worn": {
     "width": 1200,
     "height": 1200,
-    "avif": "/img/ring-worn-240.ab1dffd3.avif 240w, /img/ring-worn-480.1dec0346.avif 480w, /img/ring-worn-800.18a8eb13.avif 800w",
-    "webp": "/img/ring-worn-240.30ceb0eb.webp 240w, /img/ring-worn-480.dc75e7cc.webp 480w, /img/ring-worn-800.64346493.webp 800w",
-    "src": "/img/ring-worn-800.64346493.webp"
+    "avif": "/img/ring-worn-240.e35ff9fb.avif 240w, /img/ring-worn-480.de081dbc.avif 480w, /img/ring-worn-800.4a03d9d3.avif 800w",
+    "webp": "/img/ring-worn-240.1a537c46.webp 240w, /img/ring-worn-480.6bfa81d2.webp 480w, /img/ring-worn-800.f715ef4a.webp 800w",
+    "src": "/img/ring-worn-800.f715ef4a.webp"
   },
   "ring-worn-front": {
     "width": 1200,
     "height": 1200,
-    "avif": "/img/ring-worn-front-240.a375d804.avif 240w, /img/ring-worn-front-480.cd58ee5f.avif 480w, /img/ring-worn-front-800.6ab78237.avif 800w",
-    "webp": "/img/ring-worn-front-240.75bce722.webp 240w, /img/ring-worn-front-480.bf5618b0.webp 480w, /img/ring-worn-front-800.8b907728.webp 800w",
-    "src": "/img/ring-worn-front-800.8b907728.webp"
+    "avif": "/img/ring-worn-front-240.dd338369.avif 240w, /img/ring-worn-front-480.b7b1cd03.avif 480w, /img/ring-worn-front-800.8a6686c7.avif 800w",
+    "webp": "/img/ring-worn-front-240.f81db751.webp 240w, /img/ring-worn-front-480.5abe76da.webp 480w, /img/ring-worn-front-800.74ee8fa7.webp 800w",
+    "src": "/img/ring-worn-front-800.74ee8fa7.webp"
   },
   "ring-shadow": {
     "width": 1200,
     "height": 1200,
-    "avif": "/img/ring-shadow-240.bddba279.avif 240w, /img/ring-shadow-480.9bc4bf9d.avif 480w",
-    "webp": "/img/ring-shadow-240.21db6705.webp 240w, /img/ring-shadow-480.1fbc25e0.webp 480w",
-    "src": "/img/ring-shadow-480.1fbc25e0.webp"
+    "avif": "/img/ring-shadow-240.a49a65bc.avif 240w, /img/ring-shadow-480.0e9b1704.avif 480w",
+    "webp": "/img/ring-shadow-240.d3e10de5.webp 240w, /img/ring-shadow-480.1b1b561f.webp 480w",
+    "src": "/img/ring-shadow-480.1b1b561f.webp"
   },
   "hand-night": {
     "width": 2400,
@@ -79,22 +86,22 @@
   "gold-white": {
     "width": 1077,
     "height": 1412,
-    "avif": "/img/gold-white-480.3d813782.avif 480w, /img/gold-white-760.a139b06d.avif 760w, /img/gold-white-1077.8caada86.avif 1077w",
-    "webp": "/img/gold-white-480.6cf0cbf1.webp 480w, /img/gold-white-760.bf7f3cad.webp 760w, /img/gold-white-1077.86771818.webp 1077w",
-    "src": "/img/gold-white-1077.86771818.webp"
+    "avif": "/img/gold-white-480.64e1a0be.avif 480w, /img/gold-white-760.cd143ea2.avif 760w, /img/gold-white-1077.4bd1418f.avif 1077w",
+    "webp": "/img/gold-white-480.fe33d738.webp 480w, /img/gold-white-760.92a8ca5c.webp 760w, /img/gold-white-1077.7cfb3f95.webp 1077w",
+    "src": "/img/gold-white-1077.7cfb3f95.webp"
   },
   "gold-yellow": {
     "width": 1077,
     "height": 1412,
-    "avif": "/img/gold-yellow-480.6322b6fc.avif 480w, /img/gold-yellow-760.f2f533db.avif 760w, /img/gold-yellow-1077.4eca62c1.avif 1077w",
-    "webp": "/img/gold-yellow-480.af301a02.webp 480w, /img/gold-yellow-760.95f3e2ae.webp 760w, /img/gold-yellow-1077.c904d26e.webp 1077w",
-    "src": "/img/gold-yellow-1077.c904d26e.webp"
+    "avif": "/img/gold-yellow-480.57f09500.avif 480w, /img/gold-yellow-760.31e92445.avif 760w, /img/gold-yellow-1077.e5d1c9af.avif 1077w",
+    "webp": "/img/gold-yellow-480.77ef43d6.webp 480w, /img/gold-yellow-760.53eae07a.webp 760w, /img/gold-yellow-1077.81de6016.webp 1077w",
+    "src": "/img/gold-yellow-1077.81de6016.webp"
   },
   "gold-rose": {
     "width": 1077,
     "height": 1412,
-    "avif": "/img/gold-rose-480.cddec32f.avif 480w, /img/gold-rose-760.70131b70.avif 760w, /img/gold-rose-1077.440f1195.avif 1077w",
-    "webp": "/img/gold-rose-480.4873f8bd.webp 480w, /img/gold-rose-760.00b8dde5.webp 760w, /img/gold-rose-1077.1f2635c8.webp 1077w",
-    "src": "/img/gold-rose-1077.1f2635c8.webp"
+    "avif": "/img/gold-rose-480.285238a5.avif 480w, /img/gold-rose-760.ecce21fb.avif 760w, /img/gold-rose-1077.80b67847.avif 1077w",
+    "webp": "/img/gold-rose-480.22d74065.webp 480w, /img/gold-rose-760.71b70145.webp 760w, /img/gold-rose-1077.6fe25101.webp 1077w",
+    "src": "/img/gold-rose-1077.6fe25101.webp"
   }
 }

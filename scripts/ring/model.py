@@ -7,14 +7,16 @@ import math
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
+
+import gem
 
 INNER = 8.35  # inner radius of the band
-SEAT = 11.35  # height of the girdle above the center of the finger
-STONE = (6.6, 9.0)  # width across the finger, length along it
+SEAT = gem.SEAT  # height of the girdle above the center of the finger
+STONE = (gem.W, gem.L)  # width across the finger, length along it
 
 GOLD = {
-    "yellow": (0.96, 0.69, 0.36),
+    "yellow": (0.95, 0.64, 0.28),
     "white": (0.80, 0.79, 0.77),
     "rose": (0.93, 0.56, 0.42),
 }
@@ -101,35 +103,17 @@ def shoulder(side):
     return sweep(f"shoulder{side}", pts * flip, normals * flip, [np.array([0, 1, 0])] * n, h, w, 2.2)
 
 
-def outline(width, length, corner, z):
-    x, y, c = width / 2, length / 2, corner
-    return [(x - c, y, z), (-x + c, y, z), (-x, y - c, z), (-x, -y + c, z), (-x + c, -y, z), (x - c, -y, z), (x, -y + c, z), (x, y - c, z)]
-
-
 def stone():
-    """Emerald cut: a rectangle with cut corners, three steps above the girdle and four below."""
-    W, L = STONE
-    c = 1.15
-    rows = []
-    # (inset from the girdle, height above it)
-    for inset, z in [(1.36, 1.02), (0.92, 0.84), (0.44, 0.53), (0.0, 0.10), (0.0, -0.08), (0.62, -0.95), (1.30, -1.80), (2.08, -2.62)]:
-        rows.append(outline(W - 2 * inset, L - 2 * inset, max(c - inset * 0.52, 0.12), z))
-    verts = [v for row in rows for v in row]
-    faces = [tuple(range(8))]
-    for r in range(len(rows) - 1):
-        for k in range(8):
-            m = (k + 1) % 8
-            faces.append((r * 8 + k, r * 8 + m, (r + 1) * 8 + m, (r + 1) * 8 + k))
-    # the pavilion closes in a keel, a line along the length
-    base = (len(rows) - 1) * 8
-    keel = L / 2 - W / 2 - 0.1
-    verts += [(0, keel, -3.55), (0, -keel, -3.55)]
-    a, b = len(verts) - 2, len(verts) - 1
-    faces += [
-        (base + 0, base + 1, a), (base + 1, base + 2, a), (base + 2, base + 3, b, a), (base + 3, base + 4, b),
-        (base + 4, base + 5, b), (base + 5, base + 6, b), (base + 6, base + 7, a, b), (base + 7, base + 0, a),
-    ]
-    obj = mesh_object("stone", verts, faces, smooth=False)
+    """Only a cut-out in the metal: gem.py draws the stone itself, with the same corners."""
+    bm = bmesh.new()
+    for corner in gem.corners():
+        bm.verts.new(corner)
+    bmesh.ops.convex_hull(bm, input=bm.verts)
+    mesh = bpy.data.meshes.new("stone")
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new("stone", mesh)
+    bpy.context.scene.collection.objects.link(obj)
     obj.location = (0, 0, SEAT)
     return obj
 
@@ -155,7 +139,7 @@ def basket():
             b = np.cross(d, a)
             r = np.linspace(0.44, 0.50, len(path))
             parts.append(sweep("prong", path, a, b, r, r, 2, steps=32))
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=0.64, location=tip + np.array([-sx * 0.12, -sy * 0.12, 0.32]))
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=0.74, location=tip + np.array([-sx * 0.12, -sy * 0.12, 0.32]))
             ball = bpy.context.object
             ball.scale = (1, 1, 0.84)
             bpy.ops.object.shade_smooth()
@@ -183,71 +167,27 @@ def gold_material(color):
     node.inputs["Base Color"].default_value = (*color, 1)
     node.inputs["Metallic"].default_value = 1
     node.inputs["Roughness"].default_value = 0.075
-    # Seen through the stone the metal turns pale, so the diamond stays clear instead of picking up its color.
-    tree = mat.node_tree
-    path = tree.nodes.new("ShaderNodeLightPath")
-    mix = tree.nodes.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    mix.inputs["A"].default_value = (*color, 1)
-    mix.inputs["B"].default_value = (*[0.86 * 0.75 + c * 0.25 for c in color], 1)
-    tree.links.new(path.outputs["Is Transmission Ray"], mix.inputs["Factor"])
-    tree.links.new(mix.outputs["Result"], node.inputs["Base Color"])
     return mat
 
 
-def diamond_material():
-    """Three glass lobes with slightly different refraction give the fire of a diamond.
-
-    The mirror image on the outer faces is turned down, so the table shows the cut and not a white softbox.
-    """
-    mat = bpy.data.materials.new("diamond")
+def cutout_material():
+    """Leaves a hole in the picture, and a pale stone in the reflections of the prongs."""
+    mat = bpy.data.materials.new("cutout")
     mat.use_nodes = True
-    tree = mat.node_tree
-    tree.nodes.clear()
-    add_node, link = tree.nodes.new, tree.links.new
-
-    def total(shaders):
-        last = shaders[0]
-        for shader in shaders[1:]:
-            add = add_node("ShaderNodeAddShader")
-            link(last.outputs[0], add.inputs[0])
-            link(shader.outputs[0], add.inputs[1])
-            last = add
-        return last
-
-    def lobes(kind):
-        nodes = []
-        for color, ior in [((1, 0, 0, 1), 2.402), ((0, 1, 0, 1), 2.418), ((0, 0, 1, 1), 2.442)]:
-            node = add_node(kind)
-            node.inputs["Color"].default_value = color
-            node.inputs["IOR"].default_value = ior
-            node.inputs["Roughness"].default_value = 0
-            nodes.append(node)
-        return total(nodes)
-
-    fresnel = add_node("ShaderNodeFresnel")
-    fresnel.inputs["IOR"].default_value = 2.418
-    soften = add_node("ShaderNodeMath")
-    soften.operation = "MULTIPLY"
-    soften.inputs[1].default_value = 0.4
-    link(fresnel.outputs[0], soften.inputs[0])
-    mirror = add_node("ShaderNodeBsdfAnisotropic")
-    mirror.inputs["Roughness"].default_value = 0
-    outside = add_node("ShaderNodeMixShader")
-    link(soften.outputs[0], outside.inputs[0])
-    link(lobes("ShaderNodeBsdfRefraction").outputs[0], outside.inputs[1])
-    link(mirror.outputs[0], outside.inputs[2])
-    geometry = add_node("ShaderNodeNewGeometry")
-    side = add_node("ShaderNodeMixShader")
-    link(geometry.outputs["Backfacing"], side.inputs[0])
-    link(outside.outputs[0], side.inputs[1])
-    link(lobes("ShaderNodeBsdfGlass").outputs[0], side.inputs[2])
-    link(side.outputs[0], add_node("ShaderNodeOutputMaterial").inputs["Surface"])
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    nodes.clear()
+    path, mix = nodes.new("ShaderNodeLightPath"), nodes.new("ShaderNodeMixShader")
+    glow = nodes.new("ShaderNodeEmission")
+    glow.inputs["Color"].default_value = (0.55, 0.56, 0.58, 1)
+    links.new(path.outputs["Is Camera Ray"], mix.inputs[0])
+    links.new(glow.outputs[0], mix.inputs[1])
+    links.new(nodes.new("ShaderNodeHoldout").outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
     return mat
 
 
-def studio(dark=False):
-    """Soft boxes painted on a sphere around the ring. Bright panels and dark gaps draw the metal and the facets."""
+def studio():
+    """Soft boxes painted on a sphere around the ring. Returns the switch from the bright room (0) to the dark one (1)."""
     h, w = 512, 1024
     el = np.linspace(-90, 90, h)[:, None] * np.ones((1, w))
     az = np.ones((h, 1)) * np.linspace(-180, 180, w)[None, :]
@@ -256,45 +196,37 @@ def studio(dark=False):
         s = lambda x, lo, hi: smoothstep((x - lo) / soft + 0.5) * smoothstep((hi - x) / soft + 0.5)
         return s(az, a0, a1) * s(el, e0, e1)
 
-    base = 0.05 if dark else 0.30
-    sky = np.full((h, w), base) + (0.02 if dark else 0.22) * smoothstep((el + 20) / 90)
-    k = 1.0
-    sky += k * 5.0 * panel(-160, -95, 8, 66, 10)
-    sky += k * 3.4 * panel(60, 112, 4, 58, 10)
-    sky += k * 4.2 * panel(-32, 22, 56, 82, 8)
-    sky += k * 2.2 * panel(-66, -44, 5, 50, 6)
-    sky += k * 1.6 * panel(138, 170, 10, 40, 8)
-    sky += (0.25 if dark else 0.9) * smoothstep((-el - 25) / 50)  # light returned by the table
-    for a0, a1, e0, e1 in [(-90, -72, -10, 90), (24, 44, 0, 90), (116, 130, -5, 80)]:
-        sky *= 1 - (0.6 if dark else 0.93) * panel(a0, a1, e0, e1, 6)
-    # What the stone sees: a bright room with crisp dark bars, which become the long steps of an emerald cut.
-    room = np.where(el > -8, 1.9 + 1.2 * smoothstep((el - 10) / 60), 1.2)
-    for a0, a1 in [(-172, -150), (-118, -98), (-62, -40), (-8, 12), (48, 66), (104, 128)]:
-        room = room * (1 - 0.82 * smoothstep((az - a0) / 2 + 0.5) * smoothstep((a1 - az) / 2 + 0.5) * (el < 72))
-    for e0, e1 in [(20, 27), (47, 53)]:
-        room = room * (1 - 0.72 * smoothstep((el - e0) / 1.5 + 0.5) * smoothstep((e1 - el) / 1.5 + 0.5))
-    room += 5 * panel(-150, -128, 30, 60, 3) + 4 * panel(20, 42, 50, 74, 3) + 5 * panel(74, 92, 26, 44, 3)
+    def room(dark):
+        sky = np.full((h, w), 0.035 if dark else 0.24) + (0.04 if dark else 0.22) * smoothstep((el + 20) / 90)
+        sky += 5.0 * panel(-160, -95 if not dark else -112, 8, 66, 10)
+        sky += 3.4 * panel(60, 112 if not dark else 96, 4, 58, 10)
+        sky += (4.2 if not dark else 2.6) * panel(-32, 22, 56, 82, 8)
+        sky += 2.2 * panel(-66, -44, 5, 50, 6)
+        sky += 1.6 * panel(138, 170, 10, 40, 8)
+        sky += (0.12 if dark else 0.9) * smoothstep((-el - 25) / 50)  # light returned by the table
+        if dark:  # low, narrow strips draw lines along the band
+            sky += 2.6 * panel(-134, -122, -62, -8, 5) + 1.5 * panel(-60, -46, -62, -12, 5) + 1.1 * panel(-100, -92, -70, -20, 5)
+            sky += 2.0 * panel(66, 80, -60, -10, 6)
+        for a0, a1, e0, e1 in [(-90, -72, -10, 90), (24, 44, 0, 90), (116, 130, -5, 80)]:
+            sky *= 1 - 0.93 * panel(a0, a1, e0, e1, 6)
+        return sky
 
     world = bpy.data.worlds.new("studio")
     bpy.context.scene.world = world
     world.use_nodes = True
     tree = world.node_tree
-
-    def environment(name, values):
+    mix = tree.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    for name, dark in [("A", False), ("B", True)]:
+        values = room(dark)
         rgba = np.dstack([values, values, values * 1.015, np.ones_like(values)]).astype(np.float32)
         img = bpy.data.images.new(name, w, h, float_buffer=True)
         img.pixels.foreach_set(rgba.ravel())
         node = tree.nodes.new("ShaderNodeTexEnvironment")
         node.image = img
-        return node
-
-    mix = tree.nodes.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    path = tree.nodes.new("ShaderNodeLightPath")
-    tree.links.new(path.outputs["Is Transmission Ray"], mix.inputs["Factor"])
-    tree.links.new(environment("studio", sky).outputs["Color"], mix.inputs["A"])
-    tree.links.new(environment("room", room).outputs["Color"], mix.inputs["B"])
+        tree.links.new(node.outputs["Color"], mix.inputs[name])
     tree.links.new(mix.outputs["Result"], tree.nodes["Background"].inputs["Color"])
+    return mix.inputs["Factor"]
 
 
 def fuse(parts, voxel, iterations):
@@ -347,9 +279,9 @@ def build(gold="yellow"):
     for part in [fuse([band(), shoulder(1), shoulder(-1)], 0.065, 90), fuse(basket(), 0.05, 10)]:
         part.data.materials.append(metal)
         part.parent = rig
-    gem = stone()
-    gem.data.materials.append(diamond_material())
-    gem.parent = rig
+    hole = stone()
+    hole.data.materials.append(cutout_material())
+    hole.parent = rig
     return rig
 
 
@@ -375,8 +307,10 @@ def settings(width, height, samples):
     c.samples = samples
     c.use_denoising = True
     c.denoiser = "OPENIMAGEDENOISE"
-    c.max_bounces = 18
-    c.transmission_bounces = 16
+    c.denoising_quality = "BALANCED"
+    c.denoising_prefilter = "FAST"
+    c.max_bounces = 8
+    c.transmission_bounces = 8
     c.glossy_bounces = 8
     c.caustics_reflective = c.caustics_refractive = False
     c.sample_clamp_indirect = 6

@@ -6,8 +6,9 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 const jobs = [
   { name: "hero-plate", file: "hero-plate.png", widths: [1440, 2048, 2752], quality: 78 },
   { name: "hero-plate-phone", file: "hero-plate-phone.png", widths: [640, 960, 1400], quality: 74 },
+  { name: "details-plate", file: "details-plate.png", widths: [1032, 2064], quality: 88 },
   { name: "ring-hero", file: "ring-hero.png", widths: [440, 660, 900, 1400], quality: 78 },
-  { name: "ring-stone", file: "ring-stone.png", widths: [900, 1500, 2100], quality: 78 },
+  { name: "ring-stone", file: "ring-stone.png", widths: [900, 1500, 2100, 2880], quality: 78 },
   { name: "ring-setting", file: "ring-setting.png", widths: [900, 1700, 2400], quality: 78 },
   { name: "ring-band", file: "ring-band.png", widths: [900, 1300, 1800], quality: 78 },
   { name: "ring-worn", file: "ring-worn.png", widths: [240, 480, 800], quality: 82 },

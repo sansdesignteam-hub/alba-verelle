@@ -3,7 +3,7 @@ import { Lines } from "./Lines";
 import { Picture } from "./Picture";
 
 const ringSizes = {
-  stone: "(max-width: 760px) 62svh, 125svh",
+  stone: "(max-width: 760px) 94svh, min(180svh, 101vw)",
   setting: "(max-width: 760px) 94svh, 180svh",
   band: "(max-width: 760px) 62svh, 108svh",
 };
@@ -11,7 +11,7 @@ const ringSizes = {
 export function Details() {
   return (
     <section id="details" className="scene late bg-ink text-snow" data-at={AT.stone} aria-label="Details">
-      <div className="ring-light" />
+      <Picture name="details-plate" sizes="max(100vw, 179svh)" alt="" className="details-plate" />
       <div className="ring-box" id="ring">
         <canvas className="ring-motion" />
         {(["stone", "setting", "band"] as const).map((view, i) => (

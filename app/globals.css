@@ -321,19 +321,23 @@
   }
 
   /* details */
-  .ring-light {
+  .details-plate {
     position: absolute;
     inset: 0;
-    background: radial-gradient(38% 60% at 70% 50%, #3a4048, rgb(58 64 72 / 0.4) 50%, rgb(58 64 72 / 0));
-    @variant phone {
-      background: radial-gradient(75% 36% at 50% 33%, #3a4048, rgb(58 64 72 / 0.4) 50%, rgb(58 64 72 / 0));
+    & img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      @variant phone {
+        object-position: 24% 0;
+      }
     }
   }
   .ring-box {
     position: absolute;
-    left: 70vw;
-    top: 56svh;
-    width: 120svh;
+    left: 67vw;
+    top: calc(50svh + min(27.4svh, 15.4vw));
+    width: min(180svh, 101vw);
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
     @variant phone {
@@ -790,7 +794,7 @@
       left: 0;
       top: 0;
       /* the largest size it is shown at, so it is only ever scaled down */
-      width: min(162svh, 98vw);
+      width: min(180svh, 101vw);
       @variant phone {
         width: 94svh;
       }
@@ -808,7 +812,7 @@
     /* On phones the words stand over the lower part of the ring. */
     & #details .copy {
       @variant phone {
-        background: linear-gradient(transparent calc(44svh - var(--dock)), var(--color-ink) calc(60svh - var(--dock)));
+        background: linear-gradient(transparent calc(44svh - var(--dock)), #17181c calc(60svh - var(--dock)));
       }
     }
     & :is(.copy, .hero-plate, .ring-box, .hand, .hand-frame, .hand-ring, .gold) {
