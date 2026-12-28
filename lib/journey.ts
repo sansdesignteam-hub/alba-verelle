@@ -174,7 +174,7 @@ export function startJourney() {
     const panX = close * (isPhone ? 0.03 * W : 0); // keeps the fingertip in view
     const panY = close * (isPhone ? -0.09 : -0.23) * H;
     const zoom = 1 + close * (isPhone ? 0.55 : 0.35);
-    show(el.hand, moving ? visit(v, 3.32, 3.4, 7.1, 7.2) : visit(v, 3.4, 3.8, 6.75, 7.15), still ? "none" : move(handX, handY));
+    show(el.hand, moving ? visit(v, 3.32, 3.33, 7.1, 7.2) : visit(v, 3.4, 3.8, 6.75, 7.15), still ? "none" : move(handX, handY));
     el.handFrame.style.transform = move(panX, panY, zoom);
     el.hand.style.setProperty("--close", close.toFixed(3));
 
@@ -258,7 +258,8 @@ export function startJourney() {
     press(stepTabs, step);
 
     // Story: night first, then the light comes up
-    el.night.style.opacity = el.glow.style.opacity = (1 - sunrise).toFixed(3);
+    el.night.style.opacity = (1 - sunrise).toFixed(3);
+    el.glow.style.opacity = ((1 - sunrise) * (still ? 1 : ease(v, 3.35, 3.8))).toFixed(3);
     el.day.style.opacity = ease(v, 5.4, 5.55).toFixed(3);
     const storyIn = ease(v, 4.85, 5.12);
     const storyOut = ease(v, 6.6, 6.85);

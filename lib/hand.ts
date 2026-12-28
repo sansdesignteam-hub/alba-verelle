@@ -55,7 +55,7 @@ export function poseHand(v: number, time: number, px: number, py: number): Pose 
   const leave = ease(v, 6.55, 7.2);
   const breath = (speed: number, shift: number) => Math.sin(time * speed + shift);
   const armTurn = -19 * away - 13 * leave + 0.35 * breath(0.7, 0) + px * 0.5;
-  const reach = 820 * away ** 1.15 + 1500 * leave ** 1.4;
+  const reach = 1080 * away ** 1.2 + 1500 * leave ** 1.4;
   const arm = bone([1, 0, 0, 1, reach * 0.66, -reach * 0.75 + py * 5], ELBOW, armTurn * DEG);
 
   const wristTurn =
