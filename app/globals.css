@@ -111,6 +111,10 @@
     line-height: 0;
     letter-spacing: 0;
   }
+  .flourish-small {
+    font-size: 1.35em;
+    text-transform: none;
+  }
 
   .title {
     font-size: min(clamp(38px, 4vw, 88px), 9.6svh);
@@ -733,6 +737,168 @@
     }
   }
 
+  /* statement: the CSS shows where it ends, words on one side and the picture on the other */
+  .beams {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100lvh;
+  }
+  .view {
+    position: absolute;
+    inset: 0 0 0 50%;
+    overflow: clip;
+    @variant phone {
+      inset: 49svh 0 0;
+    }
+  }
+  .view-photo {
+    position: absolute;
+    inset: 0;
+    transform: scale(1.06);
+    & img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  .idea-title {
+    --room: var(--gutter);
+    position: absolute;
+    left: 0;
+    width: 50%;
+    top: calc(47svh - 1.59em);
+    display: grid;
+    justify-items: center;
+    font-size: min(6.4vw, 11.4svh);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    @variant phone {
+      width: 100%;
+      top: calc(var(--bar) + 3svh);
+      font-size: min(12.8vw, 6.6svh);
+    }
+  }
+  .idea-text {
+    position: absolute;
+    left: calc(25% - 160px);
+    top: calc(47svh + 1.59 * min(6.4vw, 11.4svh) + 4.5svh);
+    width: 320px;
+    text-align: center;
+    text-wrap: balance;
+    @variant phone {
+      left: calc(50% - 160px);
+      top: calc(var(--bar) + 5.4svh + 3.18 * min(12.8vw, 6.6svh));
+    }
+    @media (max-width: 350px) {
+      left: var(--gutter);
+      width: calc(100% - 2 * var(--gutter));
+    }
+  }
+  .idea-note {
+    position: absolute;
+    bottom: 52px;
+    width: calc(50% - 2 * var(--gutter));
+    padding-bottom: 9px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    @variant phone {
+      display: none;
+    }
+    @media (max-height: 640px) {
+      display: none;
+    }
+  }
+  .idea-note-left {
+    left: var(--gutter);
+    text-align: right;
+  }
+  .idea-note-right {
+    right: var(--gutter);
+    color: var(--color-mist);
+  }
+  .card {
+    position: absolute;
+    right: calc(25% - min(18.6vw, 300px));
+    bottom: 112px;
+    width: min(37.2vw, 600px);
+    padding: 34px 24px 30px;
+    color: var(--color-ink);
+    background: var(--color-mist);
+    text-align: center;
+    &::before {
+      /* a second, thin edge above it */
+      content: "";
+      position: absolute;
+      inset: -8px 0 auto;
+      height: 2px;
+      background: var(--color-mist);
+    }
+    @media (max-height: 640px) {
+      bottom: var(--gutter);
+    }
+    @variant phone {
+      inset: auto var(--gutter) calc(var(--dock) + var(--gutter));
+      width: auto;
+      padding: 22px 16px 14px;
+    }
+    & a {
+      display: inline-block;
+      padding: 8px 6px;
+      background: linear-gradient(currentColor, currentColor) 50% calc(100% - 9px) / calc(100% - 12px) 1px no-repeat;
+      transition: background-size 0.5s var(--ease-out-soft);
+      &:hover {
+        background-size: 0 1px;
+      }
+    }
+  }
+  .card-stone {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    overflow: clip;
+    background: var(--color-ink);
+    & img {
+      position: absolute;
+      left: -79px;
+      top: -34px;
+      width: 272px;
+      height: auto;
+    }
+    @variant phone {
+      margin-bottom: 10px;
+      zoom: 0.85;
+    }
+    @media (max-height: 520px) {
+      display: none;
+    }
+  }
+  /* While the picture is open, each part of the navigation takes the color that reads on its side. */
+  .nav.split {
+    & .nav-name {
+      color: transparent;
+      background: linear-gradient(90deg, var(--fg) var(--edge), var(--color-snow) var(--edge));
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    & .nav-links a:last-child {
+      @media (orientation: landscape), (min-width: 1101px) {
+        color: var(--color-snow);
+      }
+    }
+    & .nav-links {
+      @media (max-width: 600px) and (orientation: portrait) {
+        color: var(--color-snow);
+      }
+    }
+  }
+
   /* ---------- without the journey: sections stack, nothing is hidden ---------- */
   html:not(.motion) {
     & #details {
@@ -761,6 +927,7 @@
       --bg: var(--color-ink);
       color: var(--fg);
     }
+    & .beams,
     & .step-tabs,
     & .switch,
     & .run,
@@ -813,7 +980,7 @@
       opacity: 0;
     }
     & .run {
-      height: 1070svh; /* AT.end in lib/content.ts, plus one screen */
+      height: 1420svh; /* AT.end in lib/content.ts, plus one screen */
     }
     &:not(.ready) :is(.late, .cloth) {
       display: none;
@@ -846,6 +1013,28 @@
       &.on {
         opacity: 1;
       }
+    }
+    & #statement {
+      z-index: 4; /* it covers the golds */
+    }
+    & :is(.beams, .view) {
+      visibility: hidden;
+    }
+    & #statement .copy {
+      color: var(--color-snow);
+    }
+    & .idea-note {
+      background-size: calc(var(--drawn, 0) * 100%) 1px;
+      opacity: var(--drawn, 0);
+    }
+    & .idea-note-left {
+      background-position: 100% 100%;
+    }
+    & .turning :is(.idea-title > span, .idea-text) {
+      color: transparent;
+      background: linear-gradient(90deg, var(--color-ink) calc(var(--turn) - 14px), var(--color-snow) calc(var(--turn) + 14px));
+      -webkit-background-clip: text;
+      background-clip: text;
     }
     /* Light and dark for the big moments. They are drawn on canvases: a browser cuts a large moving
        gradient into tiles, and on sharp screens some tiles stay behind as dark boxes. */
@@ -883,7 +1072,7 @@
         background: linear-gradient(transparent calc(44svh - var(--dock)), #17181c calc(60svh - var(--dock)));
       }
     }
-    & :is(.copy, .hero-plate, .ring-box, .hand, .hand-frame, .hand-ring, .gold) {
+    & :is(.copy, .hero-plate, .ring-box, .hand, .hand-frame, .hand-ring, .gold, .view, .view-photo, .card, .idea-title, .idea-title > span, .idea-text) {
       will-change: transform, opacity;
     }
   }

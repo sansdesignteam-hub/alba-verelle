@@ -18,7 +18,9 @@ export const AT = {
   white: 7.6,
   yellow: 8.5,
   rose: 9.4,
-  end: 9.7,
+  idea: 11.05,
+  statement: 13,
+  end: 13.2,
 } as const;
 
 /** `|` breaks the line everywhere, `^` only on wide screens. */
@@ -48,3 +50,10 @@ export const golds = [
   { name: "Yellow gold", image: "gold-yellow", at: AT.yellow },
   { name: "Rose gold", image: "gold-rose", at: AT.rose },
 ] as const;
+
+/** The statement. `*` marks the letter written by hand; the first two lines stand side by side while it opens. */
+export const statement = {
+  lines: ["Light is", "the only", "o*rnament"],
+  text: "One ring, one stone, one line of gold. The rest was left out.",
+  card: "One emerald cut carries the whole ring.",
+};

@@ -4,6 +4,8 @@ import { PHONE } from "@/components/Picture";
 import { AT, golds, mailto } from "./content";
 import { handStage, onFinger, poseHand } from "./hand";
 import { ringPlayer } from "./ring";
+import { COARSE, all, clamp, ease, get, press, show, showCopy, swell, veil, visit } from "./stage";
+import { statement } from "./statement";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,32 +24,12 @@ const FRAME = { stone: 22, setting: 50, band: 84, worn: 108 };
 /** The ring finger in the hand photo (1600 px wide): 8.7 px is 1 mm, and the ring rests at `base`. */
 const PHOTO = { width: 1600, mm: 8.8, tip: [548, 1675], bend: [680, 1328], base: [812, 1008], turn: [18.5, 23] };
 
-const clamp = gsap.utils.clamp(0, 1);
-/** 0 before a, 1 after b, eased in between. */
-const ease = (v: number, a: number, b: number) => {
-  const t = clamp((v - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
 /** Gradients as [place, strength]. */
 type Stops = readonly (readonly [number, number])[];
 const SHADE: Stops = [[0, 1], [0.18, 0.86], [0.5, 0.5], [0.82, 0.14], [1, 0]];
 const POOL: Stops = [[0.28, 0], [0.47, 0.3], [0.72, 0.8], [1, 1]];
 const HALO: Stops = [[0, 0.34], [0.12, 0.22], [0.4, 0.08], [1, 0]];
 
-/** A quarter of the screen's pixels is enough for a soft shadow. */
-const COARSE = 4;
-/** Shows or hides a full-screen canvas, and hands it over empty, measured in CSS pixels. */
-function veil(canvas: HTMLCanvasElement, on: boolean) {
-  canvas.style.visibility = on ? "visible" : "hidden";
-  if (!on) return null;
-  const width = Math.ceil(canvas.clientWidth / COARSE);
-  const height = Math.ceil(canvas.clientHeight / COARSE);
-  if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
-  const context = canvas.getContext("2d");
-  context?.setTransform(1 / COARSE, 0, 0, 1 / COARSE, 0, 0);
-  context?.clearRect(0, 0, width * COARSE, height * COARSE);
-  return context;
-}
 /** Fills the canvas with ink, as strong as the gradient says. */
 function pour(context: CanvasRenderingContext2D, gradient: CanvasGradient, stops: Stops) {
   stops.forEach(([place, strength]) => gradient.addColorStop(place, `rgb(29 33 38 / ${strength})`));
@@ -64,34 +46,6 @@ function glow(canvas: HTMLCanvasElement, stops: Stops) {
   stops.forEach(([place, strength]) => gradient.addColorStop(place, `rgb(255 255 255 / ${strength})`));
   context.fillStyle = gradient;
   context.fillRect(-1, -1, 2, 2);
-}
-
-/** Rises from a to the middle and falls back at b. */
-const swell = (v: number, a: number, b: number) => Math.sin(Math.PI * clamp((v - a) / (b - a))) ** 2;
-/** Comes in over a..b and leaves over c..d. */
-const visit = (v: number, a: number, b: number, c: number, d: number) => ease(v, a, b) * (1 - ease(v, c, d));
-
-const get = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
-const all = <T extends HTMLElement>(selector: string) => [...document.querySelectorAll<T>(selector)];
-
-function show(el: HTMLElement, opacity: number, transform?: string) {
-  el.style.opacity = opacity.toFixed(3);
-  el.style.visibility = opacity < 0.005 ? "hidden" : "visible";
-  if (transform !== undefined) el.style.transform = transform;
-}
-
-/** Copy holds links and buttons, so it stays in the Tab order while it is out of view. */
-function showCopy(el: HTMLElement, opacity: number, transform = "none") {
-  el.style.opacity = opacity.toFixed(3);
-  el.style.transform = transform;
-  el.classList.toggle("live", opacity > 0.6);
-}
-
-function press(buttons: HTMLElement[], active: number) {
-  buttons.forEach((button, i) => {
-    const value = String(i === active);
-    if (button.getAttribute("aria-pressed") !== value) button.setAttribute("aria-pressed", value);
-  });
 }
 
 export function startJourney() {
@@ -153,6 +107,7 @@ export function startJourney() {
   let spots = { hero: [0, 0, 1], dive: [0, 0, 1], stone: [0, 0, 1], setting: [0, 0, 1], band: [0, 0, 1] };
   let photo = { left: 0, top: 0, scale: 1 };
   const player = ringPlayer(el.canvas, () => render(), signal);
+  const idea = statement(still);
   // Made on the way to the hand, so it costs nothing while the page opens.
   let stage: ReturnType<typeof handStage>;
   let staged = still;
@@ -180,7 +135,7 @@ export function startJourney() {
         ? `color-mix(in oklab, ${MIST} ${morning * 100}%, ${INK})`
         : `radial-gradient(circle farthest-corner at ${from[0].toFixed(0)}px ${from[1].toFixed(0)}px in oklab, ${MIST} ${morning * 160 - 60}%, ${INK} ${morning * 160}%)`;
     else el.wash.style.background = morning === 1 ? MIST : `color-mix(in oklab, ${INK} ${shadow * 100}%, ${MIST})`;
-    const isDark = v >= DUSK.nav && morning < 0.5;
+    const isDark = v < 9.7 ? v >= DUSK.nav && morning < 0.5 : idea.dark(v);
     if (dark !== isDark) {
       dark = isDark;
       root.style.setProperty("--bg", dark ? INK : MIST);
@@ -229,7 +184,7 @@ export function startJourney() {
     const move = (x: number, y: number, scale = 1) =>
       `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
     castShadow(v);
-    const section = v < 0.6 ? -1 : v < 3.6 ? 0 : v < 6.85 ? 1 : 2;
+    const section = v < 0.6 ? -1 : v < 3.6 ? 0 : v < 6.85 ? 1 : v < 10.1 ? 2 : 9; // 9: no link leads there
     if (section !== here) {
       here = section;
       links.forEach((link, i) => {
@@ -391,7 +346,7 @@ export function startJourney() {
 
     // Golds: three rings on a turntable
     const colorsIn = ease(v, 6.85, 7.15);
-    showCopy(el.colors, colorsIn);
+    showCopy(el.colors, v < 10.5 ? colorsIn : 0);
     const fan = still ? 1 : ease(v, 6.85, 7.58); // they swing out of one point
     const turn = ease(v, 7.78, 8.28) + ease(v, 8.73, 9.2);
     const active = Math.round(turn);
@@ -420,6 +375,7 @@ export function startJourney() {
       press(goldTabs, active);
       el.ask.href = mailto(`Ask about this gold (${golds[active].name})`);
     }
+    idea.render(v, gsap.ticker.time, pointer);
   }
 
   function measure() {
@@ -464,6 +420,7 @@ export function startJourney() {
       top: el.handFrame.offsetTop,
       scale: el.handFrame.offsetWidth / PHOTO.width,
     };
+    idea.measure(W, H, isPhone);
   }
 
   measure();
@@ -498,7 +455,7 @@ export function startJourney() {
     // The hand is loaded on the way to it, and it keeps breathing while it is in view.
     const live = () => {
       if (state.v > 0.7 && state.v < 8.5) setStage();
-      if (stage?.ready && state.v > 3.32 && state.v < 7.2) render();
+      if ((stage?.ready && state.v > 3.32 && state.v < 7.2) || idea.drifting(state.v)) render();
     };
     gsap.ticker.add(live);
     signal.addEventListener("abort", () => gsap.ticker.remove(live));

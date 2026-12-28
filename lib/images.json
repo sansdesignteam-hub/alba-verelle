@@ -104,6 +104,13 @@
     "webp": "/img/cloth-day-1200.f0264567.webp 1200w, /img/cloth-day-2400.4107da96.webp 2400w",
     "src": "/img/cloth-day-2400.4107da96.webp"
   },
+  "night": {
+    "width": 1680,
+    "height": 1536,
+    "avif": "/img/night-800.ccea4bc5.avif 800w, /img/night-1200.ad807fe7.avif 1200w, /img/night-1680.4ed7d151.avif 1680w",
+    "webp": "/img/night-800.1e3e64d2.webp 800w, /img/night-1200.227cad47.webp 1200w, /img/night-1680.c9ccaf34.webp 1680w",
+    "src": "/img/night-1680.c9ccaf34.webp"
+  },
   "gold-white": {
     "width": 1077,
     "height": 1412,

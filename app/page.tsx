@@ -4,6 +4,7 @@ import { Hero } from "@/components/Hero";
 import { Journey } from "@/components/Journey";
 import { Nav } from "@/components/Nav";
 import { Picture } from "@/components/Picture";
+import { Statement } from "@/components/Statement";
 import { Story } from "@/components/Story";
 
 export default function Page() {
@@ -19,6 +20,7 @@ export default function Page() {
         <Details />
         <Story />
         <Colors />
+        <Statement />
         <div className="glint" aria-hidden="true">
           <canvas className="halo" width="256" height="256" />
         </div>
