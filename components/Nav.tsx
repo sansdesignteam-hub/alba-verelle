@@ -4,7 +4,7 @@ export function Nav() {
   return (
     <header id="nav" className="nav">
       <a className="nav-name" href="#top" data-to={AT.hero} aria-label="ALBA VERELLE, back to top">
-        <span className="nav-alba">ALBA</span>
+        <span className="nav-alba">ALBA</span>{" "}
         <span className="nav-line" />
         <span className="nav-verelle">VERELLE</span>
       </a>
