@@ -6,6 +6,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 const jobs = [
   { name: "hero-plate", file: "hero-plate.png", widths: [1440, 2048, 2752], quality: 78 },
   { name: "hero-plate-phone", file: "hero-plate-phone.png", widths: [640, 960, 1400], quality: 74 },
+  { name: "hero-mirror", file: "hero-mirror.png", widths: [360, 720], quality: 74 },
   { name: "details-plate", file: "details-plate.png", widths: [1032, 2064], quality: 88 },
   { name: "ring-hero", file: "ring-hero.png", widths: [440, 660, 900, 1400], quality: 78 },
   { name: "ring-stone", file: "ring-stone.png", widths: [900, 1500, 2100, 2880], quality: 78 },
@@ -55,5 +56,8 @@ await mkdir("public/masks", { recursive: true });
 // Masks used by the CSS: the ring finger, and everything but the ring finger.
 for (const name of ["finger", "finger-out"])
   await sharp(`art/${name}.png`).webp({ quality: 40, alphaQuality: 90 }).toFile(`public/masks/${name}.webp`);
+
+// The fog in the hero, stretched a lot, so it can stay small.
+await sharp("art/hero-fog.png").resize({ width: 800 }).webp({ quality: 30, alphaQuality: 80 }).toFile("public/masks/fog.webp");
 
 await writeFile("lib/images.json", JSON.stringify(manifest, null, 2) + "\n");

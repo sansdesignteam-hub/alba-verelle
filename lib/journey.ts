@@ -107,6 +107,8 @@ export function startJourney() {
     clothNight: get(".cloth-night"),
     clothDay: get(".cloth-day"),
     plate: get(".hero-plate"),
+    mirror: get(".hero-mirror"),
+    fog: get(".hero-fog"),
     ring: get(".hero-ring"),
     hero: get("#top .copy"),
     title: all("#top .hero-title > span"),
@@ -239,7 +241,10 @@ export function startJourney() {
 
     // Hero, then a push-in on the stone
     const heroOut = 1 - ease(v, 0.04, 0.28);
-    show(el.plate, still ? 1 - ease(v, 0.08, 0.5) : v < DUSK.to ? 1 : 0);
+    const valley = still ? 1 - ease(v, 0.08, 0.5) : v < DUSK.to ? 1 : 0;
+    show(el.plate, valley);
+    show(el.fog, valley);
+    show(el.mirror, valley * (1 - ease(v, 0.05, 0.22)));
     showCopy(el.hero, heroOut);
     if (!still) {
       // The ring comes through the headline and pushes the two halves apart.

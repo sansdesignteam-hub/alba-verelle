@@ -2,16 +2,23 @@
   "hero-plate": {
     "width": 2752,
     "height": 1536,
-    "avif": "/img/hero-plate-1440.32069100.avif 1440w, /img/hero-plate-2048.42d065c8.avif 2048w, /img/hero-plate-2752.61bde189.avif 2752w",
-    "webp": "/img/hero-plate-1440.4977db2d.webp 1440w, /img/hero-plate-2048.41299f2a.webp 2048w, /img/hero-plate-2752.b3d70ebe.webp 2752w",
-    "src": "/img/hero-plate-2752.b3d70ebe.webp"
+    "avif": "/img/hero-plate-1440.0db93557.avif 1440w, /img/hero-plate-2048.4dc1a08a.avif 2048w, /img/hero-plate-2752.18bd80cf.avif 2752w",
+    "webp": "/img/hero-plate-1440.d4569601.webp 1440w, /img/hero-plate-2048.cca570cf.webp 2048w, /img/hero-plate-2752.422e89d0.webp 2752w",
+    "src": "/img/hero-plate-2752.422e89d0.webp"
   },
   "hero-plate-phone": {
     "width": 1750,
     "height": 1760,
-    "avif": "/img/hero-plate-phone-640.8be6f169.avif 640w, /img/hero-plate-phone-960.89415a64.avif 960w, /img/hero-plate-phone-1400.0f12dfc1.avif 1400w",
-    "webp": "/img/hero-plate-phone-640.8a5028d4.webp 640w, /img/hero-plate-phone-960.a4c31423.webp 960w, /img/hero-plate-phone-1400.b44ae457.webp 1400w",
-    "src": "/img/hero-plate-phone-1400.b44ae457.webp"
+    "avif": "/img/hero-plate-phone-640.0913f122.avif 640w, /img/hero-plate-phone-960.9d1a3c33.avif 960w, /img/hero-plate-phone-1400.ee022c0b.avif 1400w",
+    "webp": "/img/hero-plate-phone-640.f17ba894.webp 640w, /img/hero-plate-phone-960.05b51448.webp 960w, /img/hero-plate-phone-1400.970fc460.webp 1400w",
+    "src": "/img/hero-plate-phone-1400.970fc460.webp"
+  },
+  "hero-mirror": {
+    "width": 720,
+    "height": 600,
+    "avif": "/img/hero-mirror-360.f8f0767f.avif 360w, /img/hero-mirror-720.d4db8ab4.avif 720w",
+    "webp": "/img/hero-mirror-360.404651d3.webp 360w, /img/hero-mirror-720.81152cf8.webp 720w",
+    "src": "/img/hero-mirror-720.81152cf8.webp"
   },
   "details-plate": {
     "width": 2064,

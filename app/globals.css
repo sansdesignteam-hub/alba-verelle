@@ -254,7 +254,7 @@
     aspect-ratio: 2752 / 1536;
     transform: translate(-50%, -50%);
     @variant phone {
-      top: calc(10.5svh - var(--dock));
+      top: calc(4svh - var(--dock));
       width: 129.1svh;
       transform: translateX(-50%);
     }
@@ -272,12 +272,36 @@
       width: 63.59%;
       height: 114.58%;
       transform: translateX(-50%);
-      -webkit-mask-image: linear-gradient(#000 65%, transparent 92%);
-      mask-image: linear-gradient(#000 65%, transparent 92%);
+      -webkit-mask-image: linear-gradient(#000 80%, transparent 99%);
+      mask-image: linear-gradient(#000 80%, transparent 99%);
+    }
+  }
+  .hero-mirror {
+    position: absolute;
+    left: 36.34%;
+    top: 60.94%;
+    width: 26.16%;
+    & img {
+      width: 100%;
+      height: auto;
+    }
+    @variant phone {
+      -webkit-mask-image: linear-gradient(#000 45%, transparent 90%);
+      mask-image: linear-gradient(#000 45%, transparent 90%);
+    }
+  }
+  .hero-fog {
+    position: absolute;
+    inset: 34% auto 14% 0;
+    width: 200%; /* two rounds of the same fog */
+    background: url("/masks/fog.webp") 0 0 / 50% 100% repeat-x;
+    animation: drift 90s linear infinite;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
     }
   }
   .hero-ring {
-    /* a square of 28 mm around the ring, standing on its shadow in the photo */
+    /* a square of 28 mm around the ring, standing on the stone in the picture */
     position: absolute;
     left: 33.25%;
     top: 22.8%;
@@ -956,5 +980,11 @@
   *,
   *::before {
     transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate3d(-50%, 0, 0);
   }
 }
