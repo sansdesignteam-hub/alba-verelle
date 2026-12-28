@@ -749,18 +749,31 @@
     position: absolute;
     inset: 0 0 0 50%;
     overflow: clip;
+    background: #171b1f;
     @variant phone {
       inset: 49svh 0 0;
     }
   }
+  .making,
   .view-photo {
     position: absolute;
     inset: 0;
-    transform: scale(1.06);
     & img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+  }
+  .making img {
+    object-position: 62% 50%;
+  }
+  .view-photo {
+    & img {
+      object-position: 50% 12%; /* a wide window keeps the stone */
+    }
+    @variant phone {
+      bottom: var(--dock); /* the bar covers the rest */
+      mask-image: linear-gradient(#000 80%, transparent);
     }
   }
   .idea-title {
@@ -821,64 +834,6 @@
     right: var(--gutter);
     color: var(--color-mist);
   }
-  .card {
-    position: absolute;
-    right: calc(25% - min(18.6vw, 300px));
-    bottom: 112px;
-    width: min(37.2vw, 600px);
-    padding: 34px 24px 30px;
-    color: var(--color-ink);
-    background: var(--color-mist);
-    text-align: center;
-    &::before {
-      /* a second, thin edge above it */
-      content: "";
-      position: absolute;
-      inset: -8px 0 auto;
-      height: 2px;
-      background: var(--color-mist);
-    }
-    @media (max-height: 640px) {
-      bottom: var(--gutter);
-    }
-    @variant phone {
-      inset: auto var(--gutter) calc(var(--dock) + var(--gutter));
-      width: auto;
-      padding: 22px 16px 14px;
-    }
-    & a {
-      display: inline-block;
-      padding: 8px 6px;
-      background: linear-gradient(currentColor, currentColor) 50% calc(100% - 9px) / calc(100% - 12px) 1px no-repeat;
-      transition: background-size 0.5s var(--ease-out-soft);
-      &:hover {
-        background-size: 0 1px;
-      }
-    }
-  }
-  .card-stone {
-    position: relative;
-    width: 112px;
-    height: 112px;
-    margin: 0 auto 18px;
-    border-radius: 50%;
-    overflow: clip;
-    background: var(--color-ink);
-    & img {
-      position: absolute;
-      left: -79px;
-      top: -34px;
-      width: 272px;
-      height: auto;
-    }
-    @variant phone {
-      margin-bottom: 10px;
-      zoom: 0.85;
-    }
-    @media (max-height: 520px) {
-      display: none;
-    }
-  }
   /* While the picture is open, each part of the navigation takes the color that reads on its side. */
   .nav.split {
     & .nav-name {
@@ -928,6 +883,7 @@
       color: var(--fg);
     }
     & .beams,
+    & .making,
     & .step-tabs,
     & .switch,
     & .run,
@@ -980,7 +936,7 @@
       opacity: 0;
     }
     & .run {
-      height: 1420svh; /* AT.end in lib/content.ts, plus one screen */
+      height: 1505svh; /* AT.end in lib/content.ts, plus one screen */
     }
     &:not(.ready) :is(.late, .cloth) {
       display: none;
@@ -1017,7 +973,7 @@
     & #statement {
       z-index: 4; /* it covers the golds */
     }
-    & :is(.beams, .view) {
+    & :is(.beams, .making, .view) {
       visibility: hidden;
     }
     & #statement .copy {
@@ -1072,7 +1028,7 @@
         background: linear-gradient(transparent calc(44svh - var(--dock)), #17181c calc(60svh - var(--dock)));
       }
     }
-    & :is(.copy, .hero-plate, .ring-box, .hand, .hand-frame, .hand-ring, .gold, .view, .view-photo, .card, .idea-title, .idea-title > span, .idea-text) {
+    & :is(.copy, .hero-plate, .ring-box, .hand, .hand-frame, .hand-ring, .gold, .view, .view-photo, .making, .idea-title, .idea-title > span, .idea-text) {
       will-change: transform, opacity;
     }
   }

@@ -19,8 +19,8 @@ export const AT = {
   yellow: 8.5,
   rose: 9.4,
   idea: 11.05,
-  statement: 13,
-  end: 13.2,
+  statement: 13.85,
+  end: 14.05,
 } as const;
 
 /** `|` breaks the line everywhere, `^` only on wide screens. */
@@ -55,5 +55,4 @@ export const golds = [
 export const statement = {
   lines: ["Light is", "the only", "o*rnament"],
   text: "One ring, one stone, one line of gold. The rest was left out.",
-  card: "One emerald cut carries the whole ring.",
 };

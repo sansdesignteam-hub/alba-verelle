@@ -104,12 +104,26 @@
     "webp": "/img/cloth-day-1200.f0264567.webp 1200w, /img/cloth-day-2400.4107da96.webp 2400w",
     "src": "/img/cloth-day-2400.4107da96.webp"
   },
-  "night": {
-    "width": 1680,
-    "height": 1536,
-    "avif": "/img/night-800.ccea4bc5.avif 800w, /img/night-1200.ad807fe7.avif 1200w, /img/night-1680.4ed7d151.avif 1680w",
-    "webp": "/img/night-800.1e3e64d2.webp 800w, /img/night-1200.227cad47.webp 1200w, /img/night-1680.c9ccaf34.webp 1680w",
-    "src": "/img/night-1680.c9ccaf34.webp"
+  "making-band": {
+    "width": 2880,
+    "height": 1620,
+    "avif": "/img/making-band-1200.abf57050.avif 1200w, /img/making-band-1920.3639ea0d.avif 1920w, /img/making-band-2880.68f21df1.avif 2880w",
+    "webp": "/img/making-band-1200.7d25b74f.webp 1200w, /img/making-band-1920.3860f526.webp 1920w, /img/making-band-2880.9e41b2f9.webp 2880w",
+    "src": "/img/making-band-2880.9e41b2f9.webp"
+  },
+  "making-set": {
+    "width": 2880,
+    "height": 1620,
+    "avif": "/img/making-set-1200.057d6bc3.avif 1200w, /img/making-set-1920.9a22692e.avif 1920w, /img/making-set-2880.fd47ea0f.avif 2880w",
+    "webp": "/img/making-set-1200.639e96ef.webp 1200w, /img/making-set-1920.cb1963b9.webp 1920w, /img/making-set-2880.13daec59.webp 2880w",
+    "src": "/img/making-set-2880.13daec59.webp"
+  },
+  "making-ring": {
+    "width": 1920,
+    "height": 2160,
+    "avif": "/img/making-ring-800.a90baa3d.avif 800w, /img/making-ring-1200.f22b1000.avif 1200w, /img/making-ring-1920.0bdf0d6d.avif 1920w",
+    "webp": "/img/making-ring-800.cb457ef7.webp 800w, /img/making-ring-1200.fb63cc70.webp 1200w, /img/making-ring-1920.09fffc28.webp 1920w",
+    "src": "/img/making-ring-1920.09fffc28.webp"
   },
   "gold-white": {
     "width": 1077,

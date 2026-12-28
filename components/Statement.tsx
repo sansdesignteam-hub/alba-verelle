@@ -5,9 +5,12 @@ import { Picture } from "./Picture";
 export function Statement() {
   return (
     <section id="statement" className="scene late bg-mist text-ink" data-at={AT.statement}>
+      {(["making-band", "making-set"] as const).map((name) => (
+        <Picture key={name} name={name} sizes="max(100vw, 178svh)" alt="" className="making" />
+      ))}
       <canvas className="beams" aria-hidden="true" />
       <div className="view">
-        <Picture name="night" sizes="max(56vw, 118svh)" alt="Mountains and still water at night" className="view-photo" />
+        <Picture name="making-ring" sizes="max(56vw, 96svh)" alt="The finished ring in yellow gold" className="view-photo" />
       </div>
       <div className="copy" data-copy>
         <h2 className="idea-title font-display">
@@ -22,20 +25,8 @@ export function Statement() {
           The idea
         </p>
         <p className="idea-note idea-note-right" aria-hidden="true">
-          Still water, soft light
+          The ring
         </p>
-        <div className="card">
-          <div className="card-stone">
-            <Picture name="ring-stone" sizes="272px" alt="" />
-          </div>
-          <p>
-            {statement.card}
-            <br />
-            <a href="#details" data-to={AT.stone}>
-              See the details
-            </a>
-          </p>
-        </div>
       </div>
     </section>
   );

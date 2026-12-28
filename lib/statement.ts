@@ -1,11 +1,16 @@
-import { COARSE, all, clamp, ease, get, showCopy, veil } from "./stage";
+import { COARSE, all, clamp, ease, get, show, showCopy, veil } from "./stage";
 
-/** Night falls over the golds, the words stand in the light, then the picture opens beside them. */
+/** Night falls over the golds, the words stand in the light, the ring is made behind them, then it stands finished beside them. */
 const NIGHT = { from: 9.75, to: 10.5 };
 const WORDS = { from: 10.3, to: 10.7 };
-const OPEN = { from: 11.45, to: 12.45 };
-const MORNING = { from: 11.75, to: 12.3 };
-const CARD = { from: 12.3, to: 12.8 };
+/** The ring being made, behind the words: the band, then the stone on its way down. */
+const MAKING = [
+  { from: 10.5, to: 10.95 },
+  { from: 11.35, to: 11.75 },
+];
+const OPEN = { from: 12.3, to: 13.3 };
+const MORNING = { from: 12.6, to: 13.15 };
+const NOTES = { from: 13.15, to: 13.75 };
 
 const INK = [29, 33, 38];
 const MIST = [228, 231, 234];
@@ -30,7 +35,7 @@ export function statement(still: boolean) {
   const lines = all(".idea-title > span");
   const text = get(".idea-text");
   const notes = all(".idea-note");
-  const card = get(".card");
+  const making = all(".making");
   const view = get(".view");
   const photo = get(".view-photo");
   const nav = get("#nav");
@@ -43,6 +48,7 @@ export function statement(still: boolean) {
   let first = { x: 0, y: 0, scale: 1, textX: 0, textY: 0 };
   let apart: [number, number][] = [];
   let nameLeft = 0;
+  let fetched = false;
 
   /** Everything soft is drawn here: the night, the beams, and the morning that floods the page. */
   function paint(v: number, time: number) {
@@ -69,15 +75,35 @@ export function statement(still: boolean) {
       context.fillRect(0, 0, W + COARSE, height + COARSE);
     };
 
-    flood(INK, ease(v, NIGHT.from, NIGHT.to), 0.6);
+    const shown = ease(v, MAKING[0].from, MAKING[0].to);
+    if (shown < 1) {
+      context.globalAlpha = 1 - shown;
+      flood(INK, ease(v, NIGHT.from, NIGHT.to), 0.6);
+      context.globalAlpha = 1;
+    }
+    if (shown > 0) {
+      // A shade over the pictures, deepest behind the words, so that they stay easy to read.
+      const shade = context.createRadialGradient(W / 2, H * 0.46, 0, W / 2, H * 0.46, Math.hypot(W, H) * 0.5);
+      shade.addColorStop(0, rgb(INK, (phone ? 0.7 : 0.6) * shown));
+      shade.addColorStop(0.45, rgb(INK, (phone ? 0.6 : 0.42) * shown));
+      shade.addColorStop(1, rgb(INK, 0.1 * shown));
+      context.fillStyle = shade;
+      context.fillRect(0, 0, W + COARSE, height + COARSE);
+      const top = context.createLinearGradient(0, 0, 0, H * 0.2); // and behind the navigation
+      top.addColorStop(0, rgb(INK, 0.8 * shown));
+      top.addColorStop(0.35, rgb(INK, 0.6 * shown));
+      top.addColorStop(1, rgb(INK, 0));
+      context.fillStyle = top;
+      context.fillRect(0, 0, W + COARSE, H * 0.2);
+    }
     const morning = ease(v, MORNING.from, MORNING.to);
-    if (morning < 1) {
+    if (shown < 1) {
       context.globalCompositeOperation = "source-atop"; // light only shows where it is night
       BEAMS.forEach(([middle, half, strength], i) => {
         const drift = still ? 0 : 0.018 * Math.sin(time * 0.35 + i * 1.9) + (v - 11) * 0.05 * (i < 2 ? 1 : -1);
         const gradient = across(middle + drift - half, middle + drift + half);
         const breath = still ? 1 : 0.9 + 0.1 * Math.sin(time * 0.5 + i * 2.4);
-        for (let k = 0; k <= 8; k++) gradient.addColorStop(k / 8, rgb(MIST, strength * breath * Math.sin((Math.PI * k) / 8) ** 2));
+        for (let k = 0; k <= 8; k++) gradient.addColorStop(k / 8, rgb(MIST, (1 - shown) * strength * breath * Math.sin((Math.PI * k) / 8) ** 2));
         context.fillStyle = gradient;
         context.fillRect(0, 0, W + COARSE, height + COARSE);
       });
@@ -100,8 +126,8 @@ export function statement(still: boolean) {
 
   return {
     /** While the light drifts, the scene is drawn without scrolling too. */
-    drifting: (v: number) => !still && v > NIGHT.from && v < MORNING.to,
-    dark: (v: number) => v > 10.12 && v < 12,
+    drifting: (v: number) => !still && v > NIGHT.from && v < MAKING[0].to,
+    dark: (v: number) => v > 10.12 && v < 12.85,
 
     measure(width: number, height: number, isPhone: boolean) {
       [W, H, phone] = [width, height, isPhone];
@@ -128,9 +154,22 @@ export function statement(still: boolean) {
     },
 
     render(v: number, time: number, pointer: { x: number; y: number }) {
+      if (!fetched && v > 6.5) {
+        // The pictures wait off screen, where the browser would load them too late.
+        fetched = true;
+        document.querySelectorAll<HTMLImageElement>("#statement img").forEach((img) => (img.loading = "eager"));
+      }
       paint(v, time);
       const seen = v > NIGHT.from;
-      const step = (from: number, to: number) => (still ? (v < 12 ? 0 : 1) : ease(v, from, to));
+      making.forEach((picture, i) => {
+        const { from, to } = MAKING[i];
+        const next = MAKING[i + 1]?.to ?? MORNING.to;
+        const opacity = v > next ? 0 : i ? ease(v, from, to) : v < from ? 0 : 1; // the first waits under the ink
+        const near = still ? 1.04 : 1.12 - 0.1 * clamp((v - from) / (next + 0.4 - from));
+        const [x, y] = still ? [0, 0] : [pointer.x * -10, pointer.y * -6];
+        show(picture, opacity, `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${near.toFixed(4)})`);
+      });
+      const step = (from: number, to: number) => (still ? (v < 12.8 ? 0 : 1) : ease(v, from, to));
       const open = step(OPEN.from, OPEN.to);
       const words = ease(v, WORDS.from, WORDS.to);
       showCopy(copy, words);
@@ -152,17 +191,14 @@ export function statement(still: boolean) {
       copy.classList.toggle("turning", turning);
       if (turning) turn(-SWEEP / 2 + (1 + SWEEP) * morning);
 
-      // The picture slides open while the mountains inside it stay almost where they are.
+      // The picture slides open while the ring inside it stays almost where it is.
       view.style.visibility = seen && open > 0 ? "visible" : "hidden";
       const away = (1 - open) * 100;
       const [vx, vy] = phone ? [0, away] : [away, 0];
       view.style.transform = `translate3d(${vx.toFixed(2)}%, ${vy.toFixed(2)}%, 0)`;
       photo.style.transform = `translate3d(calc(${(-vx * 0.72).toFixed(2)}% + ${(still ? 0 : pointer.x * 8).toFixed(1)}px), calc(${(-vy * 0.72).toFixed(2)}% + ${(still ? 0 : pointer.y * 5).toFixed(1)}px), 0) scale(${(1.14 - 0.08 * open).toFixed(4)})`;
 
-      const come = step(CARD.from, CARD.to);
-      card.style.opacity = come.toFixed(3);
-      card.style.transform = `translate3d(0, ${((1 - come) * 70).toFixed(1)}px, 0)`;
-      notes.forEach((note) => note.style.setProperty("--drawn", step(CARD.from, CARD.to + 0.1).toFixed(3)));
+      notes.forEach((note) => note.style.setProperty("--drawn", step(NOTES.from, NOTES.to).toFixed(3)));
 
       // The navigation stands on both sides of the edge.
       const split = seen && open > 0.02;
