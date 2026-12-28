@@ -938,6 +938,9 @@
       font-size: 15px;
       line-height: 1.45;
     }
+    .hero-text {
+      max-width: 15vw; /* clear of the small stones */
+    }
     .step {
       top: 92px;
     }
