@@ -14,9 +14,11 @@ npm run build && npm start
 
 - `lib/content.ts`: the copy, and `AT`, the place of each view in screens of scroll.
 - `lib/journey.ts`: the motion. One scrubbed number (`state.v`) drives every scene, so any scroll position always gives the same picture.
+- `lib/ring.ts`: plays the turning ring, picture by picture, on one canvas. It travels from the hero to the finger.
 - `components/`: one file per scene.
 - `app/globals.css`: tokens, layout, and the two page modes. With `html.motion` the scenes share one fixed stage. Without it (no JavaScript) they stack as normal sections.
 - `art/`: image masters. After changing one, run `node scripts/images.mjs` to rebuild `public/img` and `lib/images.json`.
+- `scripts/ring/`: the ring itself, a 3D model for Blender's Python module (`pip install bpy`). `frames.py` renders it, `compose.py` turns the renders into the masters in `art/`, and `scripts/frames.mjs` builds the turn in `public/ring`.
 
 ## Rules
 

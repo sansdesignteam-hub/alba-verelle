@@ -2,17 +2,28 @@ import { AT, steps } from "@/lib/content";
 import { Lines } from "./Lines";
 import { Picture } from "./Picture";
 
+const ringSizes = {
+  stone: "(max-width: 760px) 62svh, 125svh",
+  setting: "(max-width: 760px) 94svh, 180svh",
+  band: "(max-width: 760px) 62svh, 108svh",
+};
+
 export function Details() {
   return (
     <section id="details" className="scene late bg-ink text-snow" data-at={AT.stone} aria-label="Details">
-      <div className="stone">
-        <Picture
-          name="details-stone"
-          sizes="(max-width: 760px) 101svh, 145vw"
-          alt="Close view of the emerald-cut stone, its four prongs and the shoulders of the band"
-          className="contents"
-          imgClassName="stone-photo"
-        />
+      <div className="ring-light" />
+      <div className="ring-box" id="ring">
+        <canvas className="ring-motion" />
+        {(["stone", "setting", "band"] as const).map((view, i) => (
+          <Picture
+            key={view}
+            name={`ring-${view}`}
+            sizes={ringSizes[view]}
+            alt={i === 0 ? "The ring seen from above, with the emerald-cut stone on top" : ""}
+            className="contents"
+            imgClassName={`ring-still ring-still-${view}`}
+          />
+        ))}
       </div>
       <div className="copy" data-copy>
         {steps.map((step, i) => (

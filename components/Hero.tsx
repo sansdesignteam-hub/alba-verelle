@@ -14,8 +14,8 @@ export function Hero() {
           className="hero-plate"
         />
         <Picture
-          name="hero-ring"
-          sizes="(max-width: 760px) 27svh, max(21vw, 37svh)"
+          name="ring-hero"
+          sizes="(max-width: 760px) 40svh, max(31vw, 55svh)"
           alt="Yellow gold ring with one emerald-cut stone, standing in a beam of light"
           priority
           className="hero-ring"

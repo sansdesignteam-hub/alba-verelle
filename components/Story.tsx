@@ -6,20 +6,23 @@ export function Story() {
     <section id="story" className="scene late bg-ink" data-at={AT.night}>
       <div className="hand">
         <div className="hand-glow" />
-        <Picture
-          name="hand-day"
-          sizes="(max-width: 760px) 118svh, max(100vw, 179svh)"
-          alt=""
-          className="contents"
-          imgClassName="hand-photo hand-day"
-        />
-        <Picture
-          name="hand-night"
-          sizes="(max-width: 760px) 118svh, max(100vw, 179svh)"
-          alt="Hand wearing the ring, lit softly from the side"
-          className="contents"
-          imgClassName="hand-photo hand-night"
-        />
+        <div className="hand-frame">
+          <Picture
+            name="hand-day"
+            sizes="(max-width: 760px) 118svh, max(100vw, 179svh)"
+            alt=""
+            className="contents"
+            imgClassName="hand-photo hand-day"
+          />
+          <Picture
+            name="hand-night"
+            sizes="(max-width: 760px) 118svh, max(100vw, 179svh)"
+            alt="Hand in evening light, wearing the ring"
+            className="contents"
+            imgClassName="hand-photo hand-night"
+          />
+          <Picture name="ring-worn" sizes="180px" alt="" className="contents" imgClassName="hand-ring" />
+        </div>
       </div>
       <div className="copy text-fg" data-copy>
         <div className="story-copy">

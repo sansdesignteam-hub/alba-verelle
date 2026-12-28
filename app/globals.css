@@ -276,10 +276,11 @@
     }
   }
   .hero-ring {
+    /* a square of 28 mm around the ring, standing on its shadow in the photo */
     position: absolute;
-    left: 39.68%;
-    top: 24.41%;
-    width: 20.57%;
+    left: 33.25%;
+    top: 22.8%;
+    width: 30.5%;
     & img {
       width: 100%;
       height: auto;
@@ -329,48 +330,38 @@
   }
 
   /* details */
-  .stone {
+  .ring-light {
     position: absolute;
     inset: 0;
-    transform-origin: 67.1% 50%;
-    --sides: linear-gradient(90deg, transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
-    &.soft {
-      -webkit-mask: var(--sides), linear-gradient(transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
-      -webkit-mask-composite: source-in;
-      mask: var(--sides), linear-gradient(transparent, #000 var(--edge), #000 calc(100% - var(--edge)), transparent);
-      mask-composite: intersect;
-    }
+    background: radial-gradient(38% 60% at 70% 50%, #3a4048, rgb(58 64 72 / 0.4) 50%, rgb(58 64 72 / 0));
     @variant phone {
-      top: 28px; /* clears the navigation */
-      bottom: auto;
-      height: 56.4svh;
-      transform-origin: 50% 50%;
-      &,
-      &.soft {
-        -webkit-mask: linear-gradient(transparent, #000 14%, #000 66%, transparent);
-        mask: linear-gradient(transparent, #000 14%, #000 66%, transparent);
-      }
-      &.soft {
-        -webkit-mask: var(--sides), linear-gradient(transparent, #000 14%, #000 66%, transparent);
-        -webkit-mask-composite: source-in;
-        mask: var(--sides), linear-gradient(transparent, #000 14%, #000 66%, transparent);
-        mask-composite: intersect;
-      }
+      background: radial-gradient(75% 36% at 50% 33%, #3a4048, rgb(58 64 72 / 0.4) 50%, rgb(58 64 72 / 0));
     }
   }
-  .stone-photo {
+  .ring-box {
+    position: absolute;
+    left: 70vw;
+    top: 56svh;
+    width: 120svh;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    @variant phone {
+      left: 50vw;
+      top: 33svh;
+      width: 60svh;
+    }
+  }
+  .ring-motion,
+  .ring-still {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: min(0px, (100vw - 177.8svh) * 0.671) 0; /* on squarer screens the stone stays in view */
-    transform-origin: 0 0;
-    @variant phone {
-      object-position: 50%;
-      left: calc(50vw - 67.26svh);
-      width: 101.05svh;
-    }
+  }
+  .ring-motion,
+  .ring-still-setting,
+  .ring-still-band {
+    opacity: 0;
   }
   .step {
     position: absolute;
@@ -429,6 +420,15 @@
     position: absolute;
     inset: 0;
   }
+  .hand::after {
+    /* keeps the navigation readable while the hand is close and passes behind it */
+    content: "";
+    position: absolute;
+    inset: 0 -30% auto;
+    height: 150px;
+    background: linear-gradient(var(--color-ink) 30%, rgb(29 33 38 / 0));
+    opacity: var(--close, 0);
+  }
   .hand-glow {
     position: absolute;
     inset: 0 -30%;
@@ -442,19 +442,32 @@
       background: radial-gradient(50% 36% at 53% 36%, #3a4048, rgb(58 64 72 / 0.45) 50%, rgb(58 64 72 / 0));
     }
   }
+  .hand-frame {
+    position: absolute;
+    left: min(0px, (100vw - 177.8svh) * 0.5);
+    top: min(0px, (100svh - 55.81vw) * 0.5);
+    width: max(100vw, 179.17svh);
+    aspect-ratio: 2752 / 1536;
+    transform-origin: 50.95% 56.12%; /* the ring */
+    @variant phone {
+      top: 0;
+      left: calc(50vw - 62.1svh);
+      width: 117.15svh;
+    }
+  }
   .hand-photo {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: min(0px, (100vw - 177.8svh) * 0.5) 50%;
-    @variant phone {
-      object-position: 50%;
-      inset: 0 auto auto calc(50vw - 62.1svh);
-      width: 117.15svh;
-      height: 65.4svh;
-    }
+  }
+  .hand-ring {
+    position: absolute;
+    left: 50.95%;
+    top: 56.12%;
+    width: 6.715%;
+    height: auto;
+    transform: translate(-50%, -50%) rotate(17deg);
   }
   .hand-day {
     opacity: 0;
@@ -674,13 +687,6 @@
       height: auto;
       min-height: 100svh;
       padding-bottom: 80px;
-      & .stone {
-        height: 100svh;
-        bottom: auto;
-        @variant phone {
-          height: 56.4svh;
-        }
-      }
       & .copy {
         position: relative;
         display: grid;
@@ -740,7 +746,7 @@
       opacity: 0;
     }
     & .run {
-      height: 990svh; /* AT.end in lib/content.ts, plus one screen */
+      height: 1070svh; /* AT.end in lib/content.ts, plus one screen */
     }
     &:not(.ready) .late {
       display: none;
@@ -751,7 +757,36 @@
     & .copy:not(.live) :is(a, button) {
       pointer-events: none;
     }
-    & :is(.copy, .hero-plate, .hero-ring, .stone, .stone-photo, .hand, .gold) {
+    & .copy {
+      z-index: 2;
+    }
+    & .ring-box {
+      z-index: 1;
+      left: 0;
+      top: 0;
+      /* the largest size it is shown at, so it is only ever scaled down */
+      width: min(180svh, 108vw);
+      @variant phone {
+        width: 94svh;
+      }
+    }
+    & .ring-motion {
+      opacity: 1;
+    }
+    & .ring-still {
+      opacity: 0;
+      transition: opacity 0.25s;
+      &.on {
+        opacity: 1;
+      }
+    }
+    /* On phones the words stand over the lower part of the ring. */
+    & #details .copy {
+      @variant phone {
+        background: linear-gradient(transparent 44svh, var(--color-ink) 60svh);
+      }
+    }
+    & :is(.copy, .hero-plate, .ring-box, .hand, .hand-frame, .gold) {
       will-change: transform, opacity;
     }
   }

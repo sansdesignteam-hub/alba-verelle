@@ -13,12 +13,12 @@ export const AT = {
   stone: 1.3,
   setting: 2.25,
   band: 3.1,
-  night: 4.4,
-  day: 5.6,
-  white: 6.8,
-  yellow: 7.7,
-  rose: 8.6,
-  end: 8.9,
+  night: 5.2,
+  day: 6.4,
+  white: 7.6,
+  yellow: 8.5,
+  rose: 9.4,
+  end: 9.7,
 } as const;
 
 /** `|` breaks the line everywhere, `^` only on wide screens. */

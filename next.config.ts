@@ -4,12 +4,10 @@ const config: NextConfig = {
   poweredByHeader: false,
   experimental: { inlineCss: true },
   async headers() {
-    return [
-      {
-        source: "/img/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-      },
-    ];
+    return ["/img/:path*", "/ring/:path*"].map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    }));
   },
 };
 

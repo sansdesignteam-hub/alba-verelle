@@ -6,24 +6,24 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 const jobs = [
   { name: "hero-plate", file: "hero-plate.png", widths: [1440, 2048, 2752], quality: 78 },
   { name: "hero-plate-phone", file: "hero-plate-phone.png", widths: [640, 960, 1400], quality: 74 },
-  // Only the ring itself, cut from the full photo. lib/content.ts holds the same box.
-  { name: "hero-ring", file: "hero-ring.png", widths: [280, 420, 566], quality: 74, crop: { left: 1092, top: 375, width: 566, height: 739 } },
-  { name: "details-stone", file: "details-stone.jpg", widths: [1200, 2048, 2752], quality: 76 },
+  { name: "ring-hero", file: "ring-hero.png", widths: [440, 660, 900, 1400], quality: 78 },
+  { name: "ring-stone", file: "ring-stone.png", widths: [900, 1500, 2100], quality: 78 },
+  { name: "ring-setting", file: "ring-setting.png", widths: [900, 1700, 2400], quality: 78 },
+  { name: "ring-band", file: "ring-band.png", widths: [900, 1300, 1800], quality: 78 },
+  { name: "ring-worn", file: "ring-worn.png", widths: [180, 360, 540], quality: 82 },
   { name: "hand-night", file: "hand-night.png", widths: [1200, 2048, 2752], quality: 76 },
   { name: "hand-day", file: "hand-day.png", widths: [1200, 2048, 2752], quality: 76 },
-  { name: "gold-white", file: "gold-white.png", widths: [480, 718], quality: 72 },
-  { name: "gold-yellow", file: "gold-yellow.png", widths: [480, 718], quality: 72 },
-  { name: "gold-rose", file: "gold-rose.png", widths: [480, 718], quality: 72 },
+  { name: "gold-white", file: "gold-white.png", widths: [480, 760, 1077], quality: 72 },
+  { name: "gold-yellow", file: "gold-yellow.png", widths: [480, 760, 1077], quality: 72 },
+  { name: "gold-rose", file: "gold-rose.png", widths: [480, 760, 1077], quality: 72 },
 ];
 
 await rm("public/img", { recursive: true, force: true });
 await mkdir("public/img", { recursive: true });
 const manifest = Object.fromEntries(jobs.map((job) => [job.name, null]));
 
-async function build({ name, file, widths, quality, crop }) {
-  let source = sharp(`art/${file}`);
-  if (crop) source = source.extract(crop);
-  const master = await source.png().toBuffer({ resolveWithObject: true });
+async function build({ name, file, widths, quality }) {
+  const master = await sharp(`art/${file}`).png().toBuffer({ resolveWithObject: true });
   const entry = { width: master.info.width, height: master.info.height, avif: "", webp: "", src: "" };
   for (const [format, options] of [
     ["avif", { quality: quality - 8, effort: 4 }],
