@@ -10,11 +10,13 @@ import sys
 from multiprocessing import Pool
 
 import bpy
+import cv2
 import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gem  # noqa: E402
+import light  # noqa: E402
 import model as m  # noqa: E402
 from mathutils import Matrix  # noqa: E402
 
@@ -59,7 +61,7 @@ def views(job):
     }[job]
 
 
-def main(out, job, size=1200, samples=72):
+def main(out, job, size=1200, samples=72, only=None):
     os.makedirs(out, exist_ok=True)
     for gold in ["white", "rose"] if job == "golds" else ["yellow"]:
         rig = m.build(gold)
@@ -70,7 +72,7 @@ def main(out, job, size=1200, samples=72):
         m.camera(gem.CENTER, distance, CAMERA, 0, lens=36 * distance / SPAN)
         for i, (p, scale) in enumerate(views(job)):
             path = f"{out}/{gold if job == 'golds' else job}-{i:03d}.png"
-            if os.path.exists(path):
+            if os.path.exists(path) or only not in (None, i):
                 continue
             m.settings(round(size * scale), round(size * scale), samples)
             dark.default_value = p["dark"]
@@ -86,22 +88,26 @@ def on_hand(ring, amount):
     rgb = rgba[..., :3] / 255
     before = rgb
     gold = np.clip(((rgb.max(-1) - rgb.min(-1)) / (rgb.max(-1) + 0.01) - 0.12) / 0.2, 0, 1)[..., None]
-    rgb = np.minimum(rgb * 1.32, 1) * (1 - gold) + np.minimum(rgb**0.9 * (1.1, 0.99, 0.82), 1) * gold
+    rgb = np.minimum(rgb * 1.1, 1) * (1 - gold) + np.minimum(rgb * (1.04, 0.99, 0.91), 1) * gold
     x = np.abs(np.arange(ring.width) + 0.5 - ring.width / 2) * 28 / ring.width  # mm from the middle of the finger
-    rgb = rgb * (1 - 0.62 * np.clip((x - 7.2) / 2.8, 0, 1) ** 1.3)[None, :, None]
+    shade = np.clip((x - 7.2) / 2.8, 0, 1)[None, :, None] ** 1.3
+    rgb = rgb * (1 - shade * np.array([0.50, 0.62, 0.76], np.float32))  # warm, as skin on both sides colors it
     rgba[..., :3] = (before + (rgb - before) * amount) * 255
     return Image.fromarray(rgba.astype(np.uint8))
 
 
 def set_stone(task):
-    """Puts the traced stone behind the metal of one picture."""
-    source, target, p = task
-    metal = Image.open(source).convert("RGBA")
-    stone = gem.picture(metal.width, 2, tilt=p["tilt"], turn=p["turn"], lean=p["lean"])
-    stone.alpha_composite(metal)
-    if p["hand"]:
-        stone = on_hand(stone, p["hand"])
-    stone.save(target)
+    """Puts the traced stone behind the metal of one picture, in linear light, then develops it."""
+    source, target, p, gold = task
+    metal = cv2.imread(source, cv2.IMREAD_UNCHANGED)[..., [2, 1, 0, 3]].astype(np.float32) / 65535
+    metal[..., :3] *= 8  # model.settings stores the light in eighths
+    room = {k: p[k] for k in ("tilt", "turn", "lean", "dark")}
+    stone = gem.picture(len(metal), 2 if len(metal) > 1500 else 3, gold=np.array(m.GOLD[gold], np.float32), **room)
+    a, b = metal[..., 3:], stone[..., 3:] * (1 - metal[..., 3:])
+    cover = a + b
+    color = light.film((metal[..., :3] * a + stone[..., :3] * b) / np.maximum(cover, 1e-6))
+    picture = Image.fromarray((np.clip(np.dstack([color, cover]), 0, 1) * 255 + 0.5).astype(np.uint8))
+    (on_hand(picture, p["hand"]) if p["hand"] else picture).save(target)
 
 
 def gems(out, *jobs):
@@ -110,7 +116,7 @@ def gems(out, *jobs):
     for job in jobs:
         for i, (p, _) in enumerate(views(job)):
             for name in ["white", "rose"] if job == "golds" else [job]:
-                tasks.append((f"{out}/{name}-{i:03d}.png", f"{out}/set/{name}-{i:03d}.png", p))
+                tasks.append((f"{out}/{name}-{i:03d}.png", f"{out}/set/{name}-{i:03d}.png", p, name if job == "golds" else "yellow"))
     with Pool(4) as pool:
         pool.map(set_stone, [task for task in tasks if not os.path.exists(task[1])], chunksize=1)
 
@@ -119,4 +125,4 @@ if __name__ == "__main__":
     if sys.argv[2] == "gems":
         gems(sys.argv[1], *sys.argv[3:])
     else:
-        main(sys.argv[1], sys.argv[2], *map(int, sys.argv[3:5]))
+        main(sys.argv[1], sys.argv[2], *map(int, sys.argv[3:6]))

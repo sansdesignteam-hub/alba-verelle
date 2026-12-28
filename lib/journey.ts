@@ -32,8 +32,7 @@ const ease = (v: number, a: number, b: number) => {
 type Stops = readonly (readonly [number, number])[];
 const SHADE: Stops = [[0, 1], [0.18, 0.86], [0.5, 0.5], [0.82, 0.14], [1, 0]];
 const POOL: Stops = [[0.28, 0], [0.47, 0.3], [0.72, 0.8], [1, 1]];
-const HALO: Stops = [[0, 1], [0.02, 1], [0.09, 0.4], [0.38, 0.1], [1, 0]];
-const RAY: Stops = [[0, 1], [0.22, 0.55], [1, 0]];
+const HALO: Stops = [[0, 0.34], [0.12, 0.22], [0.4, 0.08], [1, 0]];
 
 /** A quarter of the screen's pixels is enough for a soft shadow. */
 const COARSE = 4;
@@ -209,17 +208,17 @@ export function startJourney() {
     pour(ink, ink.createRadialGradient(at[0], at[1], 0, at[0], at[1], radius), POOL);
   }
 
-  /** A flash on the stone: one long line of light and a soft halo. */
+  /** Light that catches the stone: a soft halo, without lines or stars, so the facets stay in sight. */
   let glintDrawn = false;
-  function flash(at: number[], strength: number, size: number, turn: number) {
+  function flash(at: number[], strength: number, size: number) {
     if (!glintDrawn && !still && strength > 0) {
       glintDrawn = true;
-      el.glint.querySelectorAll("canvas").forEach((canvas) => glow(canvas, canvas.className === "halo" ? HALO : RAY));
+      el.glint.querySelectorAll("canvas").forEach((canvas) => glow(canvas, HALO));
     }
     show(
       el.glint,
       still ? 0 : strength,
-      `translate3d(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px, 0) rotate(${turn.toFixed(2)}deg) scale(${(size * (0.35 + 0.65 * strength)).toFixed(3)})`,
+      `translate3d(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px, 0) scale(${(size * (0.35 + 0.65 * strength)).toFixed(3)})`,
     );
   }
 
@@ -373,9 +372,9 @@ export function startJourney() {
     closeIn(v, gem);
 
     // Three flashes: at the end of the dive, when the ring sits, and when the stone lets the morning in
-    if (v < 2) flash([gem[0] - 2.6 * spot[2], gem[1] - 3.2 * spot[2]], swell(v, 0.62, 1.06), 1, -8 + v * 14);
-    else if (v < 5.2) flash(gem, 0.85 * swell(v, 4.6, 4.98), 0.55, -14 + (v - 4.6) * 30);
-    else flash(gem, swell(v, 5.3, 5.95), 1.5, -6 + (v - 5.3) * 14);
+    if (v < 2) flash([gem[0] - 2.6 * spot[2], gem[1] - 3.2 * spot[2]], swell(v, 0.62, 1.06), 1);
+    else if (v < 5.2) flash(gem, 0.85 * swell(v, 4.6, 4.98), 0.55);
+    else flash(gem, swell(v, 5.3, 5.95), 1.5);
 
     // Story: night first, then the light comes up
     el.night.style.opacity = (1 - sunrise).toFixed(3);

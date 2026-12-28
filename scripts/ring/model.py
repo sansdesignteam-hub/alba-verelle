@@ -10,15 +10,16 @@ import numpy as np
 from mathutils import Vector
 
 import gem
+import light
 
 INNER = 8.35  # inner radius of the band
 SEAT = gem.SEAT  # height of the girdle above the center of the finger
 STONE = (gem.W, gem.L)  # width across the finger, length along it
 
-GOLD = {
-    "yellow": (0.95, 0.64, 0.28),
-    "white": (0.80, 0.79, 0.77),
-    "rose": (0.93, 0.56, 0.42),
+GOLD = {  # how much red, green and blue the polished metal returns
+    "yellow": (0.965, 0.70, 0.38),
+    "white": (0.80, 0.785, 0.755),
+    "rose": (0.93, 0.61, 0.475),
 }
 
 
@@ -161,12 +162,30 @@ def basket():
 
 
 def gold_material(color):
+    """Hand-polished gold: a soft mirror whose polish varies a little, with the faintest waviness left by the wheel."""
     mat = bpy.data.materials.new("gold")
     mat.use_nodes = True
-    node = mat.node_tree.nodes["Principled BSDF"]
-    node.inputs["Base Color"].default_value = (*color, 1)
-    node.inputs["Metallic"].default_value = 1
-    node.inputs["Roughness"].default_value = 0.075
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    metal = nodes["Principled BSDF"].inputs
+    metal["Base Color"].default_value = (*color, 1)
+    metal["Metallic"].default_value = 1
+    place = nodes.new("ShaderNodeTexCoord").outputs["Object"]
+
+    def noise(scale, detail):
+        node = nodes.new("ShaderNodeTexNoise")
+        node.inputs["Scale"].default_value, node.inputs["Detail"].default_value = scale, detail
+        links.new(place, node.inputs["Vector"])
+        return node.outputs[0]
+
+    polish = nodes.new("ShaderNodeMapRange")
+    polish.inputs["From Min"].default_value, polish.inputs["From Max"].default_value = 0.35, 0.65
+    polish.inputs["To Min"].default_value, polish.inputs["To Max"].default_value = 0.12, 0.165
+    links.new(noise(0.9, 5), polish.inputs["Value"])
+    links.new(polish.outputs[0], metal["Roughness"])
+    wave = nodes.new("ShaderNodeBump")
+    wave.inputs["Strength"].default_value, wave.inputs["Distance"].default_value = 0.06, 0.08
+    links.new(noise(0.55, 1), wave.inputs["Height"])
+    links.new(wave.outputs[0], metal["Normal"])
     return mat
 
 
@@ -178,47 +197,32 @@ def cutout_material():
     nodes.clear()
     path, mix = nodes.new("ShaderNodeLightPath"), nodes.new("ShaderNodeMixShader")
     glow = nodes.new("ShaderNodeEmission")
-    glow.inputs["Color"].default_value = (0.55, 0.56, 0.58, 1)
+    glow.inputs["Color"].default_value = (0.30, 0.31, 0.32, 1)
+    facets, both = nodes.new("ShaderNodeBsdfGlossy"), nodes.new("ShaderNodeMixShader")
+    facets.inputs["Color"].default_value = (0.75, 0.76, 0.78, 1)
+    facets.inputs["Roughness"].default_value = 0
+    links.new(glow.outputs[0], both.inputs[1])
+    links.new(facets.outputs[0], both.inputs[2])
     links.new(path.outputs["Is Camera Ray"], mix.inputs[0])
-    links.new(glow.outputs[0], mix.inputs[1])
+    links.new(both.outputs[0], mix.inputs[1])
     links.new(nodes.new("ShaderNodeHoldout").outputs[0], mix.inputs[2])
     links.new(mix.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
     return mat
 
 
 def studio():
-    """Soft boxes painted on a sphere around the ring. Returns the switch from the bright room (0) to the dark one (1)."""
-    h, w = 512, 1024
-    el = np.linspace(-90, 90, h)[:, None] * np.ones((1, w))
-    az = np.ones((h, 1)) * np.linspace(-180, 180, w)[None, :]
-
-    def panel(a0, a1, e0, e1, soft):
-        s = lambda x, lo, hi: smoothstep((x - lo) / soft + 0.5) * smoothstep((hi - x) / soft + 0.5)
-        return s(az, a0, a1) * s(el, e0, e1)
-
-    def room(dark):
-        sky = np.full((h, w), 0.035 if dark else 0.24) + (0.04 if dark else 0.22) * smoothstep((el + 20) / 90)
-        sky += 5.0 * panel(-160, -95 if not dark else -112, 8, 66, 10)
-        sky += 3.4 * panel(60, 112 if not dark else 96, 4, 58, 10)
-        sky += (4.2 if not dark else 2.6) * panel(-32, 22, 56, 82, 8)
-        sky += 2.2 * panel(-66, -44, 5, 50, 6)
-        sky += 1.6 * panel(138, 170, 10, 40, 8)
-        sky += (0.12 if dark else 0.9) * smoothstep((-el - 25) / 50)  # light returned by the table
-        if dark:  # low, narrow strips draw lines along the band
-            sky += 2.6 * panel(-134, -122, -62, -8, 5) + 1.5 * panel(-60, -46, -62, -12, 5) + 1.1 * panel(-100, -92, -70, -20, 5)
-            sky += 2.0 * panel(66, 80, -60, -10, 6)
-        for a0, a1, e0, e1 in [(-90, -72, -10, 90), (24, 44, 0, 90), (116, 130, -5, 80)]:
-            sky *= 1 - 0.93 * panel(a0, a1, e0, e1, 6)
-        return sky
-
+    """Hangs light.py on a sphere around the ring. Returns the switch from the bright room (0) to the dark one (1)."""
+    h, w = 1024, 2048
+    e = (np.arange(h) + 0.5)[:, None] / h * 180 - 90
+    a = 90 - ((np.arange(w) + 0.5)[None, :] / w * 360 - 180)  # Blender puts +X in the middle, the camera is at -Y
     world = bpy.data.worlds.new("studio")
     bpy.context.scene.world = world
     world.use_nodes = True
     tree = world.node_tree
     mix = tree.nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
-    for name, dark in [("A", False), ("B", True)]:
-        values = room(dark)
+    for name, dark in [("A", 0), ("B", 1)]:
+        values = light.room(a, e, dark) * np.ones((h, w))
         rgba = np.dstack([values, values, values * 1.015, np.ones_like(values)]).astype(np.float32)
         img = bpy.data.images.new(name, w, h, float_buffer=True)
         img.pixels.foreach_set(rgba.ravel())
@@ -260,6 +264,7 @@ def front_only(rig):
     above.operation = "GREATER_THAN"
     above.inputs[1].default_value = 0
     glow = nodes.new("ShaderNodeEmission")
+    glow.inputs["Strength"].default_value = 8  # settings() stores the light in eighths
     out = nodes.new("ShaderNodeOutputMaterial")
     links.new(place.outputs["Object"], axes.inputs[0])
     links.new(axes.outputs["Z"], above.inputs[0])
@@ -276,7 +281,7 @@ def build(gold="yellow"):
     rig = bpy.data.objects.new("ring", None)
     bpy.context.scene.collection.objects.link(rig)
     metal = gold_material(GOLD[gold])
-    for part in [fuse([band(), shoulder(1), shoulder(-1)], 0.065, 90), fuse(basket(), 0.05, 10)]:
+    for part in [fuse([band(), shoulder(1), shoulder(-1)], 0.045, 320), fuse(basket(), 0.025, 41)]:
         part.data.materials.append(metal)
         part.parent = rig
     hole = stone()
@@ -319,6 +324,7 @@ def settings(width, height, samples):
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
+    scene.render.image_settings.color_depth = "16"
     scene.render.use_persistent_data = True
-    scene.view_settings.view_transform = "Standard"
-    scene.view_settings.exposure = -0.25
+    scene.view_settings.view_transform = "Raw"  # the light itself, in eighths; light.film develops it
+    scene.view_settings.exposure = -3

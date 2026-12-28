@@ -9,6 +9,9 @@ import sys
 import numpy as np
 from scipy.spatial import ConvexHull
 
+import light as studio_light
+
+INNER = 8.35  # inner radius of the band
 SEAT = 11.35  # height of the girdle above the center of the finger
 W, L = 6.6, 9.0  # width across the finger, length along it
 CAMERA, DISTANCE, SPAN = 12, 130, 28.0  # degrees above the horizon, mm, mm across the picture
@@ -38,28 +41,78 @@ def rotation(axis, degrees):
     return np.array({"X": [[1, 0, 0], [0, c, -s], [0, s, c]], "Y": [[c, 0, s], [0, 1, 0], [-s, 0, c]], "Z": [[c, -s, 0], [s, c, 0], [0, 0, 1]]}[axis])
 
 
-def step(x, a, b):
-    t = np.clip((x - a) / (b - a), 0, 1)
-    return t * t * (3 - 2 * t)
-
-
-def studio(right, up, toward):
-    """Brightness of the room by direction: a large white tent with black flags, darker where the camera stands."""
+def studio(right, up, toward, dark):
+    """The room of light.py as the stone sees it. The camera and the photographer leave a dark spot in front."""
     a = np.degrees(np.arctan2(right, toward))
     e = np.degrees(np.arcsin(np.clip(up, -1, 1)))
-    v = 0.42 + 0.5 * step(e, -40, 60)
-    bar = lambda x, lo, hi, soft=2.5: step(x, lo - soft, lo + soft) * (1 - step(x, hi - soft, hi + soft))
-    for lo, hi, k in [(-88, -66, 0.9), (-45, -32, 0.88), (-23, -13, 0.85), (-4, 1, 0.7), (7, 17, 0.9), (31, 39, 0.8), (52, 70, 0.9), (100, 125, 0.85), (-140, -112, 0.85)]:
-        v = v * (1 - k * bar(a, lo, hi))
-    for lo, hi, k in [(-36, -20, 0.75), (-3, 4, 0.5), (22, 33, 0.72), (54, 64, 0.65)]:
-        v = v * (1 - k * bar(e, lo, hi))
-    v = v + 1.6 * bar(a, -64, -48) * bar(e, -10, 50, 6) + 1.8 * bar(a, 18, 30) * bar(e, 0, 60, 6) + 1.3 * bar(a, -12, 3) * bar(e, 34, 70, 6)
-    return (1.04 * v**1.4).astype(np.float32)
+    front = np.degrees(np.arccos(np.clip(toward, -1, 1)))
+    return (studio_light.room(a, e, dark) * (1 - 0.9 * (1 - studio_light.step(front, 13, 24)))).astype(np.float32)
 
 
-def trace(size, tilt, turn, lean, bounces=9):
+def metal_parts():
+    """The prongs, rails, arms and band as rounded rods (from, to, radius), for what the stone sees of its setting."""
+    rods = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            foot, hip = (sx * 1.25, sy * 1.75, INNER + 0.55), (sx * (W / 2 - 0.62), sy * (L / 2 - 0.62), SEAT - 0.9)
+            ball = (sx * (W / 2 - 0.42), sy * (L / 2 - 0.42), SEAT + 0.87)
+            rods += [(foot, hip, 0.45), (hip, (ball[0], ball[1], SEAT + 0.4), 0.49), (ball, ball, 0.70)]
+        rods.append(((sx * 2.75, 0, SEAT - 1.0), (sx * 6.2, 0, 8.2), 0.75))
+    for z, k in [(SEAT - 1.35, 0.76), (INNER + 1.35, 0.50)]:
+        x, y = W * k / 2, L * k / 2
+        ring = [(x, -y, z), (x, y, z), (-x, y, z), (-x, -y, z)]
+        rods += [(ring[i], ring[(i + 1) % 4], 0.35) for i in range(4)]
+    arc = [(math.sin(t) * (INNER + 0.75), 0, math.cos(t) * (INNER + 0.75)) for t in np.radians(np.arange(-90, 91, 20))]
+    rods += [(p, q, 0.85) for p, q in zip(arc, arc[1:])]
+    lift = np.array([0, 0, SEAT])
+    return [(np.array(p, np.float32) - lift, np.array(q, np.float32) - lift, r) for p, q, r in rods]
+
+
+GOLD = np.array([0.965, 0.70, 0.38], np.float32)
+
+
+def surroundings(p, d, look, rods, tint):
+    """Light that reaches the stone at p from direction d: the studio, or its reflection in the setting."""
+    dot = lambda u, v: u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+    P, Q = p.T.copy(), d.T.copy()
+    near = np.full(len(p), np.inf, np.float32)
+    normal = np.zeros_like(p)
+
+    def meet(half, c, qa=1.0):
+        """The first point of a ray on a round body: qa t² + 2 half t + c = 0."""
+        disc = half * half - qa * c
+        t = (-half - np.sqrt(np.maximum(disc, 0))) / np.maximum(qa, 1e-9)
+        return t, (disc > 0) & (t > 1e-3) & (t < near)
+
+    # the closest rod surface: a cylinder between two balls
+    for a, b, r in rods:
+        length = float(np.linalg.norm(b - a))
+        for end in (a, b) if length else (a,):
+            M = P - end[:, None]
+            t, hit = meet(dot(Q, M), dot(M, M) - r * r)
+            hit = np.flatnonzero(hit)
+            near[hit] = t[hit]
+            normal[hit] = (M[:, hit] + t[hit] * Q[:, hit]).T / r
+        if length:
+            axis = (b - a) / length  # M still starts at b
+            along, speed = dot(M, axis), dot(Q, axis)
+            t, hit = meet(dot(Q, M) - along * speed, dot(M, M) - along * along - r * r, 1 - speed * speed)
+            s = along + t * speed
+            hit = np.flatnonzero(hit & (s < 0) & (s > -length))
+            near[hit] = t[hit]
+            normal[hit] = (M[:, hit] + t[hit] * Q[:, hit] - s[hit] * axis[:, None]).T / r
+    seen = np.isfinite(near)
+    out = np.empty(len(p), np.float32)
+    out[~seen] = look(d[~seen])
+    n = normal[seen]
+    bounce = d[seen] - 2 * (d[seen] * n).sum(1)[:, None] * n
+    out[seen] = tint * (0.75 * look(bounce) + 0.06)
+    return out
+
+
+def trace(size, tilt, turn, lean, dark=0, gold=GOLD, bounces=11):
     """Returns the color (linear) and the coverage of the stone, size x size."""
-    planes = facets()
+    planes, rods = facets(), metal_parts()
     N, D = planes[:, :3], planes[:, 3]
     turned = rotation("X", tilt - CAMERA) @ rotation("Z", -turn) @ rotation("Y", lean)
     e = math.radians(CAMERA)
@@ -88,7 +141,8 @@ def trace(size, tilt, turn, lean, bounces=9):
         d0, n0 = rays[hit], N[face[hit]]
         p0 = o + d0 * near[hit][:, None]
         cos = -(d0 * n0).sum(1)
-        look = lambda d: studio(*(d @ basis.T).T)
+        flags = 0.5 + 0.5 * dark  # black cards close to the stone keep its facets apart in the bright room too
+        look = lambda d: studio(*(d @ basis.T).T, flags)
 
         def fresnel(ci, n1, n2):
             s2 = (n1 / n2) ** 2 * (1 - ci * ci)
@@ -101,7 +155,7 @@ def trace(size, tilt, turn, lean, bounces=9):
             r, ct = fresnel(cos, 1.0, ior)
             d = d0 / ior + (cos / ior - ct)[:, None] * n0
             p, last = p0.copy(), face[hit].copy()
-            weight, light = 1 - r, 0.55 * r * mirror
+            weight, light = 1 - r, r * mirror
             alive = np.arange(len(d))
             for bounce in range(bounces):
                 dn = d @ N.T
@@ -117,7 +171,7 @@ def trace(size, tilt, turn, lean, bounces=9):
                 if bounce == bounces - 1:
                     light[alive] += weight * 0.5
                     break
-                light[alive[gone]] += (weight * (1 - r))[gone] * look(out[gone])
+                light[alive[gone]] += (weight * (1 - r))[gone] * surroundings(p[gone], out[gone], look, rods, gold[channel])
                 weight = weight * r * 0.985
                 d = d - 2 * ci[:, None] * n
                 keep = weight > 0.02
@@ -128,30 +182,18 @@ def trace(size, tilt, turn, lean, bounces=9):
     x, y = (xx.ravel() + 0.5 - size / 2) * SPAN / size, (size / 2 - yy.ravel() - 0.5) * SPAN / size
     parts = [follow(x[i : i + 60000], y[i : i + 60000]) for i in range(0, len(x), 60000)]
     color, hit = (np.concatenate(part) for part in zip(*parts))
-    color = color * np.array([0.965, 0.99, 1.03], np.float32)  # a cool white
+    color = color * np.array([1.13, 1.14, 1.15], np.float32)  # colorless, exposed a little brighter than the metal
     shape = (y1 - y0, x1 - x0)
     return color.reshape(*shape, 3), hit.reshape(shape).astype(np.float32), (x0, y0)
 
 
-def srgb(v):
-    v = np.clip(v, 0, 1)
-    return np.where(v <= 0.0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - 0.055)
-
-
 def picture(size, over, **p):
-    """The stone alone as RGBA, smoothed from `over` rays per pixel side."""
-    from PIL import Image
-
+    """The stone alone as linear light and coverage, smoothed from `over` rays per pixel side."""
     color, cover, (x0, y0) = trace(size * over, **p)
     full = np.zeros((size * over, size * over, 4), np.float32)
     h, w = cover.shape
-    full[y0 : y0 + h, x0 : x0 + w, :3] = np.minimum(color, 1.6) * cover[..., None]
+    full[y0 : y0 + h, x0 : x0 + w, :3] = np.minimum(color, 4) * cover[..., None]
     full[y0 : y0 + h, x0 : x0 + w, 3] = cover
     small = full.reshape(size, over, size, over, 4).mean((1, 3))
-    small[..., :3] = srgb(small[..., :3] / np.maximum(small[..., 3:], 1e-6))
-    return Image.fromarray((np.clip(small, 0, 1) * 255 + 0.5).astype(np.uint8))
-
-
-if __name__ == "__main__":
-    tilt, turn, lean = map(float, sys.argv[3:6])
-    picture(int(sys.argv[2]), 2, tilt=tilt, turn=turn, lean=lean).save(sys.argv[1])
+    small[..., :3] /= np.maximum(small[..., 3:], 1e-6)
+    return small

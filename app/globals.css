@@ -876,15 +876,6 @@
         width: 46vmax;
         height: 46vmax;
       }
-      & .ray {
-        width: 120vmax;
-        height: 5px;
-      }
-      & .ray + .ray {
-        width: 28vmax;
-        height: 3px;
-        rotate: 90deg;
-      }
     }
     /* On phones the words stand over the lower part of the ring. */
     & #details .copy {
