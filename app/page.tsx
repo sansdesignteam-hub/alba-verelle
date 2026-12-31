@@ -6,6 +6,7 @@ import { Nav } from "@/components/Nav";
 import { Picture } from "@/components/Picture";
 import { Statement } from "@/components/Statement";
 import { Story } from "@/components/Story";
+import { Worn } from "@/components/Worn";
 
 export default function Page() {
   return (
@@ -21,6 +22,7 @@ export default function Page() {
         <Story />
         <Colors />
         <Statement />
+        <Worn />
         <div className="glint" aria-hidden="true">
           <canvas className="halo" width="256" height="256" />
         </div>

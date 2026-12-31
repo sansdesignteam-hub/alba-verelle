@@ -155,7 +155,7 @@
   /* ---------- navigation: one quiet row; on phones the links move to the bottom, near the thumb ---------- */
   .nav {
     position: absolute;
-    z-index: 5;
+    z-index: 7;
     inset: 0 0 auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -857,6 +857,107 @@
     }
   }
 
+  /* made to be yours: the hand comes in from the right and lies over the words */
+  #worn {
+    background: #cfc3b2; /* the silk, until it has loaded */
+    --size: min(10.28vw, 22svh);
+    --under: 96px;
+    @variant phone {
+      --size: min(14.9vw, 8svh);
+      --under: calc(96px + var(--dock));
+    }
+    @media (max-height: 640px) and (orientation: landscape) {
+      --under: 64px;
+    }
+  }
+  .silk,
+  .silk img,
+  .silk-motion,
+  .worn-shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .silk-motion,
+  .worn-shade,
+  .dive,
+  .dive-room {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .dive,
+  .dive-room {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100lvh;
+  }
+  .worn-title {
+    position: absolute;
+    left: calc(var(--gutter) - 0.03em);
+    bottom: var(--under);
+    font-size: var(--size);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    @variant phone {
+      line-height: 1.05;
+    }
+  }
+  .worn-shade {
+    z-index: 4;
+  }
+  .worn-text {
+    position: absolute;
+    z-index: 5;
+    left: var(--gutter);
+    bottom: 44px;
+    @variant phone {
+      bottom: calc(44px + var(--dock));
+    }
+    @media (max-height: 640px) and (orientation: landscape) {
+      bottom: 24px;
+    }
+  }
+  .worn-hand {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    overflow: clip;
+    &.moving .hand-motion {
+      visibility: inherit;
+    }
+  }
+  .worn-frame {
+    /* one millimetre of the ring; the lowest finger covers the tops of the letters */
+    --mm: 1.72svh;
+    --turn: 64deg;
+    --x: 72.5vw;
+    --y: calc(100svh - var(--under) - 0.73 * var(--size) - 29.1 * var(--mm));
+    position: absolute;
+    left: calc(var(--x) - 0.5075 * 181.82 * var(--mm));
+    top: calc(var(--y) - 0.63 * 181.82 * var(--mm));
+    width: calc(181.82 * var(--mm));
+    aspect-ratio: 1600 / 2000;
+    transform: rotate(var(--turn));
+    transform-origin: 50.75% 50.4%; /* the ring */
+    @variant phone {
+      --mm: 0.909svh;
+      --turn: 60deg;
+      --x: 65.8vw;
+      --y: 34svh;
+    }
+  }
+
+  .nav.on-silk .nav-links {
+    @media (max-width: 600px) and (orientation: portrait) {
+      color: var(--color-ink);
+    }
+  }
+
   /* ---------- without the journey: sections stack, nothing is hidden ---------- */
   html:not(.motion) {
     & #details {
@@ -886,6 +987,8 @@
       color: var(--fg);
     }
     & .beams,
+    & .dive,
+    & .dive-room,
     & .making,
     & .step-tabs,
     & .switch,
@@ -939,7 +1042,7 @@
       opacity: 0;
     }
     & .run {
-      height: 1505svh; /* AT.end in lib/content.ts, plus one screen */
+      height: 1800svh; /* AT.end in lib/content.ts, plus one screen */
     }
     &:not(.ready) :is(.late, .cloth) {
       display: none;
@@ -978,6 +1081,17 @@
     }
     & :is(.beams, .making, .view) {
       visibility: hidden;
+    }
+    & #worn {
+      z-index: 5;
+      height: 100lvh; /* the silk goes on behind the browser's own bar */
+      opacity: 0;
+    }
+    & .dive {
+      z-index: 6;
+    }
+    &:not(.near-silk) :is(#worn img, .dive-room) {
+      display: none;
     }
     & #statement .copy {
       color: var(--color-snow);
@@ -1031,7 +1145,7 @@
         background: linear-gradient(transparent calc(44svh - var(--dock)), #17181c calc(60svh - var(--dock)));
       }
     }
-    & :is(.copy, .hero-plate, .ring-box, .hand, .hand-frame, .hand-ring, .gold, .view, .view-photo, .making, .idea-title, .idea-title > span, .idea-text) {
+    & :is(.copy, .hero-plate, .ring-box, .hand, .hand-frame, .hand-ring, .gold, .view, .view-photo, .making, .idea-title, .idea-title > span, .idea-text, .worn-frame, .worn-title, .worn-text) {
       will-change: transform, opacity;
     }
   }

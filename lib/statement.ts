@@ -1,3 +1,4 @@
+import type { divePlayer } from "./dive";
 import { COARSE, all, clamp, ease, get, show, showCopy, veil } from "./stage";
 
 /** Night falls over the golds, the words stand in the light, the ring is made behind them, then it stands finished beside them. */
@@ -28,7 +29,7 @@ const BEAMS = [
   [0.78, 0.17, 0.14],
 ];
 
-export function statement(still: boolean) {
+export function statement(still: boolean, dive: ReturnType<typeof divePlayer> | undefined) {
   const canvas = get<HTMLCanvasElement>(".beams");
   const copy = get("#statement .copy");
   const title = get(".idea-title");
@@ -127,7 +128,16 @@ export function statement(still: boolean) {
   return {
     /** While the light drifts, the scene is drawn without scrolling too. */
     drifting: (v: number) => !still && v > NIGHT.from && v < MAKING[0].to,
-    dark: (v: number) => v > 10.12 && v < 12.85,
+    dark: (v: number) => (v > 10.12 && v < 12.85) || v > (still ? 15.1 : 14.5),
+    /** The ring in the photo beside the words: its middle on the screen, and the scale of the photo. */
+    panel() {
+      const [w, h] = [photo.offsetWidth, photo.offsetHeight];
+      const scale = Math.max(w / 1920, h / 2160);
+      const [left, top] = [view.offsetLeft, view.offsetTop];
+      // The CSS shows the photo from 12% of its height, and the journey enlarges it around its middle.
+      const y = (h - 2160 * scale) * 0.12 + 2160 * scale * 0.57;
+      return { x: left + w / 2, y: top + h / 2 + (y - h / 2) * 1.06, scale: scale * 1.06 };
+    },
 
     measure(width: number, height: number, isPhone: boolean) {
       [W, H, phone] = [width, height, isPhone];
@@ -159,8 +169,9 @@ export function statement(still: boolean) {
         fetched = true;
         document.querySelectorAll<HTMLImageElement>("#statement img").forEach((img) => (img.loading = "eager"));
       }
-      paint(v, time);
-      const seen = v > NIGHT.from;
+      const over = !still && v > 16.02; // the hand covers it all
+      paint(over ? 0 : v, time);
+      const seen = v > NIGHT.from && !over;
       making.forEach((picture, i) => {
         const { from, to } = MAKING[i];
         const next = MAKING[i + 1]?.to ?? MORNING.to;
@@ -172,7 +183,7 @@ export function statement(still: boolean) {
       const step = (from: number, to: number) => (still ? (v < 12.8 ? 0 : 1) : ease(v, from, to));
       const open = step(OPEN.from, OPEN.to);
       const words = ease(v, WORDS.from, WORDS.to);
-      showCopy(copy, words);
+      showCopy(copy, over ? 0 : words);
       copy.style.setProperty("--open", String(open));
 
       const down = step(OPEN.from, OPEN.from + 0.6); // first each piece takes its own line,
@@ -201,9 +212,10 @@ export function statement(still: boolean) {
       notes.forEach((note) => note.style.setProperty("--drawn", step(NOTES.from, NOTES.to).toFixed(3)));
 
       // The navigation stands on both sides of the edge.
-      const split = seen && open > 0.02;
+      const wide = dive && !still ? dive.wide(v) : 0; // the picture opens to the whole screen
+      const split = seen && open > 0.02 && wide < 0.98 && !(still && v > 15.1);
       nav.classList.toggle("split", split);
-      if (split) nav.style.setProperty("--edge", `${(phone ? 2 * W : W * (1 - open / 2) - nameLeft).toFixed(1)}px`);
+      if (split) nav.style.setProperty("--edge", `${(phone ? 2 * W : W * (1 - open / 2) * (1 - wide) - nameLeft).toFixed(1)}px`);
     },
   };
 }

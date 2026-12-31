@@ -79,16 +79,16 @@
   "hand-night": {
     "width": 2400,
     "height": 3000,
-    "avif": "/img/hand-night-800.19c3541a.avif 800w, /img/hand-night-1200.e93cebac.avif 1200w, /img/hand-night-1600.30a7e264.avif 1600w, /img/hand-night-2400.2c9a364d.avif 2400w",
-    "webp": "/img/hand-night-800.cd85bb7c.webp 800w, /img/hand-night-1200.10d849db.webp 1200w, /img/hand-night-1600.77a69803.webp 1600w, /img/hand-night-2400.cd12b0da.webp 2400w",
-    "src": "/img/hand-night-2400.cd12b0da.webp"
+    "avif": "/img/hand-night-800.5441e587.avif 800w, /img/hand-night-1200.8e9918d3.avif 1200w, /img/hand-night-1600.7e7ac92c.avif 1600w, /img/hand-night-2400.7d5f1383.avif 2400w",
+    "webp": "/img/hand-night-800.93b80861.webp 800w, /img/hand-night-1200.dad2decd.webp 1200w, /img/hand-night-1600.3976cb02.webp 1600w, /img/hand-night-2400.91b58dc4.webp 2400w",
+    "src": "/img/hand-night-2400.91b58dc4.webp"
   },
   "hand-day": {
     "width": 2400,
     "height": 3000,
-    "avif": "/img/hand-day-800.319acf0f.avif 800w, /img/hand-day-1200.8c82f29e.avif 1200w, /img/hand-day-1600.1e647d1a.avif 1600w, /img/hand-day-2400.2d9dfa3f.avif 2400w",
-    "webp": "/img/hand-day-800.6cc4a723.webp 800w, /img/hand-day-1200.827f8e86.webp 1200w, /img/hand-day-1600.7d23311f.webp 1600w, /img/hand-day-2400.b15a98bb.webp 2400w",
-    "src": "/img/hand-day-2400.b15a98bb.webp"
+    "avif": "/img/hand-day-800.5ee7f5e2.avif 800w, /img/hand-day-1200.51a0041c.avif 1200w, /img/hand-day-1600.908f36e6.avif 1600w, /img/hand-day-2400.c503a640.avif 2400w",
+    "webp": "/img/hand-day-800.3f39ed05.webp 800w, /img/hand-day-1200.ecc66fdf.webp 1200w, /img/hand-day-1600.ea102a9f.webp 1600w, /img/hand-day-2400.9a488a3f.webp 2400w",
+    "src": "/img/hand-day-2400.9a488a3f.webp"
   },
   "cloth-night": {
     "width": 2400,
@@ -124,6 +124,27 @@
     "avif": "/img/making-ring-800.a90baa3d.avif 800w, /img/making-ring-1200.f22b1000.avif 1200w, /img/making-ring-1920.0bdf0d6d.avif 1920w",
     "webp": "/img/making-ring-800.cb457ef7.webp 800w, /img/making-ring-1200.fb63cc70.webp 1200w, /img/making-ring-1920.09fffc28.webp 1920w",
     "src": "/img/making-ring-1920.09fffc28.webp"
+  },
+  "silk-ivory": {
+    "width": 2400,
+    "height": 1500,
+    "avif": "/img/silk-ivory-1200.a3195296.avif 1200w, /img/silk-ivory-1920.c541c5f9.avif 1920w, /img/silk-ivory-2400.b8c30862.avif 2400w",
+    "webp": "/img/silk-ivory-1200.75981162.webp 1200w, /img/silk-ivory-1920.4e2fc100.webp 1920w, /img/silk-ivory-2400.ebe1cda8.webp 2400w",
+    "src": "/img/silk-ivory-2400.ebe1cda8.webp"
+  },
+  "hand-worn": {
+    "width": 2400,
+    "height": 3000,
+    "avif": "/img/hand-worn-800.8953e675.avif 800w, /img/hand-worn-1200.83699e5f.avif 1200w, /img/hand-worn-2400.6e5c320f.avif 2400w",
+    "webp": "/img/hand-worn-800.083ff6d3.webp 800w, /img/hand-worn-1200.7e425631.webp 1200w, /img/hand-worn-2400.ea0ce263.webp 2400w",
+    "src": "/img/hand-worn-2400.ea0ce263.webp"
+  },
+  "making-room": {
+    "width": 960,
+    "height": 1080,
+    "avif": "/img/making-room-960.6c95b15d.avif 960w",
+    "webp": "/img/making-room-960.83ad6087.webp 960w",
+    "src": "/img/making-room-960.83ad6087.webp"
   },
   "gold-white": {
     "width": 1077,

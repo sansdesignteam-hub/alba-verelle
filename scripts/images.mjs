@@ -1,8 +1,9 @@
-// Builds public/img and lib/images.json from the masters in art/. Run: npm run images
+// Builds public/img and lib/images.json from the masters in art/. Run: npm run images, or only some: npm run images -- hand-day silk-ivory
 import sharp from "sharp";
 import { createHash } from "node:crypto";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 
+const only = process.argv.slice(2); // names to rebuild; all without any
 const jobs = [
   { name: "hero-plate", file: "hero-plate.png", widths: [1440, 2048, 2752], quality: 78 },
   { name: "hero-plate-phone", file: "hero-plate-phone.png", widths: [640, 960, 1400], quality: 74 },
@@ -22,14 +23,20 @@ const jobs = [
   { name: "making-hammer", file: "making-hammer.png", widths: [1200, 1920, 2880], quality: 74 },
   { name: "making-vise", file: "making-vise.png", widths: [1200, 1920, 2880], quality: 74 },
   { name: "making-ring", file: "making-ring.png", widths: [800, 1200, 1920], quality: 78 },
+  { name: "silk-ivory", file: "silk-ivory.png", widths: [1200, 1920, 2400], quality: 82 },
+  { name: "hand-worn", file: "hand-worn.png", widths: [800, 1200, 2400], quality: 78 },
+  { name: "making-room", file: "making-room.png", widths: [960], quality: 78 },
   { name: "gold-white", file: "gold-white.png", widths: [480, 760, 1077], quality: 72 },
   { name: "gold-yellow", file: "gold-yellow.png", widths: [480, 760, 1077], quality: 72 },
   { name: "gold-rose", file: "gold-rose.png", widths: [480, 760, 1077], quality: 72 },
 ];
 
-await rm("public/img", { recursive: true, force: true });
+if (!only.length) await rm("public/img", { recursive: true, force: true });
 await mkdir("public/img", { recursive: true });
-const manifest = Object.fromEntries(jobs.map((job) => [job.name, null]));
+const before = only.length ? JSON.parse(await readFile("lib/images.json", "utf8")) : {};
+const manifest = Object.fromEntries(jobs.map((job) => [job.name, before[job.name] ?? null]));
+for (const file of only.length ? await readdir("public/img") : [])
+  if (only.some((name) => new RegExp(`^${name}-\\d+\\.`).test(file))) await rm(`public/img/${file}`);
 
 async function build({ name, file, widths, quality }) {
   const master = await sharp(`art/${file}`).png().toBuffer({ resolveWithObject: true });
@@ -53,7 +60,7 @@ async function build({ name, file, widths, quality }) {
   manifest[name] = entry;
 }
 
-await Promise.all(jobs.map(build));
+await Promise.all(jobs.filter((job) => !only.length || only.includes(job.name)).map(build));
 
 await mkdir("public/masks", { recursive: true });
 // Masks used by the CSS: the ring finger, and everything but the ring finger.

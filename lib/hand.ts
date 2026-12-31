@@ -17,6 +17,8 @@ const FINGERS: Point[][] = [
   [[1050, 850], [955, 1155], [870, 1345], [770, 1565]],
 ];
 const RING_FINGER = 2;
+/** Where the ring rests on it. */
+export const RING_AT: Point = [812, 1008];
 const BONES = 14;
 const CELL = 25;
 const COLUMNS = 65;
@@ -56,7 +58,6 @@ export function poseHand(v: number, time: number, px: number, py: number): Pose 
   const breath = (speed: number, shift: number) => Math.sin(time * speed + shift);
   const armTurn = -19 * away - 13 * leave + 0.35 * breath(0.7, 0) + px * 0.5;
   const reach = 1080 * away ** 1.2 + 1500 * leave ** 1.4;
-  const arm = bone([1, 0, 0, 1, reach * 0.66, -reach * 0.75 + py * 5], ELBOW, armTurn * DEG);
 
   const wristTurn =
     30 * (1 - ease(v, 3.5, 4.0)) - // hangs back while the arm comes in
@@ -66,12 +67,8 @@ export function poseHand(v: number, time: number, px: number, py: number): Pose 
     16 * ease(v, 6.55, 7) +
     0.55 * breath(0.7, -0.9) +
     px * 0.7;
-  const hand = bone(arm, WRIST, wristTurn * DEG);
-
-  const bones = [arm, hand];
-  let ringAngles: number[] = [];
   const receiving = ease(v, 3.8, 4.05) * (1 - ease(v, 4.72, 5.05)); // the ring slides on
-  FINGERS.forEach((joints, i) => {
+  return skeleton([1, 0, 0, 1, reach * 0.66, -reach * 0.75 + py * 5], 0, armTurn, wristTurn, (i) => {
     // Fingers open one after the other, from the little finger to the index finger.
     const late = (3 - i) * 0.055;
     const curl =
@@ -82,9 +79,36 @@ export function poseHand(v: number, time: number, px: number, py: number): Pose 
       0.035 * breath(0.9, -i * 0.55);
     const together = [-9, -3, 3.5, 10][i] * curl * 0.75;
     const apart = [4, 2.6, 0, -4.5][i] * receiving;
-    const turns = [together + apart + 0.5 * breath(0.8, -i * 0.5), curl * 6, curl * 7];
+    return { curl, spread: together + apart + 0.5 * breath(0.8, -i * 0.5) };
+  });
+}
+
+/** The hand at rest in the last close-up, turned by `turn` degrees around the ring. `t` runs from 0 to 1 while it is in view. */
+export function restHand(t: number, time: number, turn: number, px: number, py: number): Pose {
+  const [cos, sin] = [Math.cos(turn * DEG), Math.sin(turn * DEG)];
+  const [x, y] = RING_AT;
+  const root: Matrix = [cos, sin, -sin, cos, x - cos * x + sin * y, y - sin * x - cos * y];
+  const breath = (speed: number, shift: number) => Math.sin(time * speed + shift);
+  const wrist = 1.6 * (1 - ease(t, 0, 0.8)) + 0.12 * breath(0.6, 0.4) + px * 0.25;
+  return skeleton(root, turn, 0.06 * breath(0.6, 0) + py * 0.12, wrist, (i) => {
+    // The fingers settle on the silk one after the other, then keep a little life.
+    const late = (3 - i) * 0.09;
+    const curl = 0.3 * (1 - ease(t, 0.05 + late, 0.6 + late)) + 0.022 * breath(0.75, -i * 0.7);
+    return { curl, spread: [-4, -1.4, 1.2, 4][i] * curl + 0.35 * breath(0.65, -i * 0.6) };
+  });
+}
+
+/** Hangs every bone on the one before it. `turned` is how far `root` already turns the whole arm, in degrees. */
+function skeleton(root: Matrix, turned: number, armTurn: number, wristTurn: number, bend: (finger: number) => { curl: number; spread: number }): Pose {
+  const arm = bone(root, ELBOW, (turned + armTurn) * DEG);
+  const hand = bone(arm, WRIST, (turned + armTurn + wristTurn) * DEG);
+  const bones = [arm, hand];
+  let ringAngles: number[] = [];
+  FINGERS.forEach((joints, i) => {
+    const { curl, spread } = bend(i);
+    const turns = [spread, curl * 6, curl * 7];
     let parent = hand;
-    let angle = armTurn + wristTurn;
+    let angle = turned + armTurn + wristTurn;
     const angles: number[] = [];
     turns.forEach((turn, k) => {
       const [from, to] = [joints[k], joints[k + 1]];
@@ -142,10 +166,14 @@ void main() {
 
 const SKIN = `#version 300 es
 precision highp float;
-uniform sampler2D night, day; uniform float light;
+uniform sampler2D night, day; uniform float light, cover;
 in vec2 at; in vec2 inside; out vec4 color;
 void main() {
   if (min(inside.x, inside.y) < 0.0) discard; // belongs to the finger next to it
+  if (cover > 0.0) { // only the soft shadow of the hand
+    color = vec4(0.17, 0.12, 0.09, 1) * smoothstep(0.3, 1.0, textureLod(night, at, 4.0).a) * cover;
+    return;
+  }
   // Morning runs over the hand from the fingertips to the sleeve.
   float t = smoothstep(0.0, 0.45, light * 1.45 - clamp(0.5 + (at.x - at.y) * 0.55, 0.0, 1.0));
   color = mix(texture(night, at), texture(day, at), t);
@@ -310,7 +338,8 @@ export function handStage(canvas: HTMLCanvasElement, sources: Sources, onReady: 
       started = true;
       load().catch(() => {}); // the still photo stays
     },
-    draw(pose: Pose, view: View, light: number, worn?: RingState) {
+    /** `cast` lays the shadow of the hand on what lies behind it: one layer for each offset in pixels. */
+    draw(pose: Pose, view: View, light: number, worn?: RingState, cast: { x: number; y: number; strength: number }[] = []) {
       const ratio = Math.min(devicePixelRatio, 2);
       const [width, height] = [Math.round(view.width * ratio), Math.round(view.height * ratio)];
       if (canvas.width !== width || canvas.height !== height) {
@@ -332,6 +361,13 @@ export function handStage(canvas: HTMLCanvasElement, sources: Sources, onReady: 
       gl.uniform2fv(skin.place("shifts"), pose.bones.flatMap((m) => m.slice(4)));
       gl.uniform1f(skin.place("light"), light);
       gl.bindVertexArray(shapes[0]);
+      for (const { x, y, strength } of cast) {
+        gl.uniform4f(skin.place("view"), camera[0], camera[1], camera[2] + (2 * x) / view.width, camera[3] - (2 * y) / view.height);
+        gl.uniform1f(skin.place("cover"), strength);
+        gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
+      }
+      gl.uniform4f(skin.place("view"), ...camera);
+      gl.uniform1f(skin.place("cover"), 0);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
       if (!worn) return;
       const turn = (degrees: number) => {

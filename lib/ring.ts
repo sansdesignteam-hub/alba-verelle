@@ -1,44 +1,45 @@
 import frames from "./frames.json";
 
-/** Sharp pictures kept ready around the current one: enough to stay ahead of the scroll, not the whole turn. */
-const AHEAD = 9;
-const BEHIND = 4;
-const PREVIEW = 320;
+type Reach = { ahead: number; behind: number };
 
-/** Order that fills in the turn from coarse to fine, so an early scroll already moves. */
-const order = [...new Set([8, 4, 2, 1].flatMap((step) => [...Array(frames.count).keys()].filter((i) => i % step === 0)))];
+/** Order that fills in a sequence from coarse to fine, so an early scroll already moves. */
+const fillIn = (count: number) => [...new Set([8, 4, 2, 1].flatMap((step) => [...Array(count).keys()].filter((i) => i % step === 0)))];
 
-/** The turning ring as a sequence of pictures, drawn on one canvas. */
-export function ringPlayer(canvas: HTMLCanvasElement, onReady: () => void, signal: AbortSignal) {
-  const large = canvas.clientWidth * devicePixelRatio > 1250 && innerWidth > 760;
-  const size = large ? 1800 : 1200;
-  const context = canvas.getContext("2d")!;
-  canvas.width = canvas.height = size;
-
-  const files: (Blob | undefined)[] = Array(frames.count);
-  const previews: (ImageBitmap | undefined)[] = Array(frames.count);
+/**
+ * A sequence of pictures that follows the scroll. Small previews of all of them stay ready,
+ * and sharp ones only around the current place (`reach`), so the memory stays small.
+ */
+export function sequence(
+  count: number,
+  url: (i: number) => string,
+  preview: { resizeWidth: number; resizeHeight: number },
+  reach: Reach,
+  onReady: () => void,
+  signal: AbortSignal,
+) {
+  const files: (Blob | undefined)[] = Array(count);
+  const previews: (ImageBitmap | undefined)[] = Array(count);
   const sharp = new Map<number, ImageBitmap | null>(); // null while it is being decoded
   let current = 0;
   let direction = 1;
-  let drawn = "";
-  let shown = Infinity; // the picture on the canvas
+  let shown = Infinity; // the last picture that was handed out
   let started = false;
   let hurry = false; // once the visitor scrolls
 
   async function load() {
-    const queue = [...order];
+    const queue = fillIn(count);
     addEventListener("scroll", () => (hurry = true), { once: true, signal, passive: true });
     hurry ||= scrollY > 0;
     const worker = async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
         try {
-          const answer = await fetch(`${frames.base}/${size}-${String(i).padStart(3, "0")}.webp`, { signal });
+          const answer = await fetch(url(i), { signal });
           if (!answer.ok) continue;
           if (!hurry) await new Promise((next) => setTimeout(next, 60)); // no rush while the page is at rest
           files[i] = await answer.blob();
-          previews[i] = await createImageBitmap(files[i]!, { resizeWidth: PREVIEW, resizeHeight: PREVIEW, resizeQuality: "medium" });
+          previews[i] = await createImageBitmap(files[i]!, { ...preview, resizeQuality: "medium" });
           prepare();
-          if (!drawn || Math.abs(i - current) < Math.abs(shown - current)) onReady(); // only when it is a better match
+          if (Math.abs(i - current) < Math.abs(shown - current)) onReady(); // only when it is a better match
         } catch {
           // A missing picture is fine: the nearest one stands in for it.
         }
@@ -48,7 +49,8 @@ export function ringPlayer(canvas: HTMLCanvasElement, onReady: () => void, signa
   }
 
   function prepare() {
-    const [from, to] = direction > 0 ? [current - BEHIND, current + AHEAD] : [current - AHEAD, current + BEHIND];
+    const [from, to] =
+      direction > 0 ? [current - reach.behind, current + reach.ahead] : [current - reach.ahead, current + reach.behind];
     for (const [i, bitmap] of sharp)
       if (bitmap && (i < from || i > to)) {
         bitmap.close();
@@ -72,8 +74,8 @@ export function ringPlayer(canvas: HTMLCanvasElement, onReady: () => void, signa
     }
   }
 
-  function nearest(list: (i: number) => ImageBitmap | null | undefined, reach: number) {
-    for (let d = 0; d <= reach; d++)
+  function nearest(list: (i: number) => ImageBitmap | null | undefined, within: number) {
+    for (let d = 0; d <= within; d++)
       for (const i of [current - d, current + d]) {
         const bitmap = list(i);
         if (bitmap) return { i, bitmap };
@@ -89,8 +91,8 @@ export function ringPlayer(canvas: HTMLCanvasElement, onReady: () => void, signa
       if (!started) void load();
       started = true;
     },
-    /** Draws the picture closest to `frame`. False while nothing has loaded yet. */
-    draw(frame: number) {
+    /** The picture closest to `frame`. Undefined while nothing has loaded yet. */
+    pick(frame: number) {
       const wanted = Math.round(frame);
       if (wanted !== current) {
         direction = Math.sign(wanted - current);
@@ -98,14 +100,40 @@ export function ringPlayer(canvas: HTMLCanvasElement, onReady: () => void, signa
         prepare();
       }
       const best = nearest((i) => sharp.get(i), 1);
-      const pick = best ?? nearest((i) => previews[i], frames.count);
-      if (!pick) return false;
-      const key = `${pick.i}${best ? "" : "p"}`;
+      const found = best ?? nearest((i) => previews[i], count);
+      if (!found) return;
+      shown = found.i;
+      return { ...found, sharp: !!best };
+    },
+  };
+}
+
+/** The turning ring, drawn on one square canvas. */
+export function ringPlayer(canvas: HTMLCanvasElement, onReady: () => void, signal: AbortSignal) {
+  const large = canvas.clientWidth * devicePixelRatio > 1250 && innerWidth > 760;
+  const size = large ? 1800 : 1200;
+  const context = canvas.getContext("2d")!;
+  canvas.width = canvas.height = size;
+  let drawn = "";
+  const turn = sequence(
+    frames.count,
+    (i) => `${frames.base}/${size}-${String(i).padStart(3, "0")}.webp`,
+    { resizeWidth: 320, resizeHeight: 320 },
+    { ahead: 9, behind: 4 }, // enough to stay ahead of the scroll, not the whole turn
+    onReady,
+    signal,
+  );
+  return {
+    start: turn.start,
+    /** Draws the picture closest to `frame`. False while nothing has loaded yet. */
+    draw(frame: number) {
+      const found = turn.pick(frame);
+      if (!found) return false;
+      const key = `${found.i}${found.sharp ? "" : "p"}`;
       if (key !== drawn) {
         context.clearRect(0, 0, size, size);
-        context.drawImage(pick.bitmap, 0, 0, size, size);
+        context.drawImage(found.bitmap, 0, 0, size, size);
         drawn = key;
-        shown = pick.i;
       }
       return true;
     },

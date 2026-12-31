@@ -2,10 +2,12 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { PHONE } from "@/components/Picture";
 import { AT, golds, mailto } from "./content";
-import { handStage, onFinger, poseHand } from "./hand";
+import { divePlayer } from "./dive";
+import { RING_AT, handStage, onFinger, poseHand, restHand } from "./hand";
 import { ringPlayer } from "./ring";
 import { COARSE, all, clamp, ease, get, press, show, showCopy, swell, veil, visit } from "./stage";
 import { statement } from "./statement";
+import { worn as wornScene } from "./worn";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -107,7 +109,9 @@ export function startJourney() {
   let spots = { hero: [0, 0, 1], dive: [0, 0, 1], stone: [0, 0, 1], setting: [0, 0, 1], band: [0, 0, 1] };
   let photo = { left: 0, top: 0, scale: 1 };
   const player = ringPlayer(el.canvas, () => render(), signal);
-  const idea = statement(still);
+  const dive = still ? undefined : divePlayer(get<HTMLCanvasElement>(".dive"), get<HTMLImageElement>(".dive-room img"), () => render(), signal);
+  const idea = statement(still, dive);
+  const wearing = wornScene(still);
   // Made on the way to the hand, so it costs nothing while the page opens.
   let stage: ReturnType<typeof handStage>;
   let staged = still;
@@ -376,6 +380,23 @@ export function startJourney() {
       el.ask.href = mailto(`Ask about this gold (${golds[active].name})`);
     }
     idea.render(v, gsap.ticker.time, pointer);
+    dive?.draw(v, W, H, idea.panel(), isPhone, pointer);
+    // The last close-up borrows the canvas of the hand.
+    const home = v > 14 ? wearing.host : el.hand;
+    if (el.handMotion.parentElement !== home) home.append(el.handMotion);
+    wearing.host.classList.toggle("moving", moving);
+    wearing.render(v, gsap.ticker.time, pointer, moving);
+    if (moving && v > 15.05) {
+      const rest = restHand(wearing.progress(v), gsap.ticker.time, wearing.turn(), px, py);
+      const { x, y, angle } = onFinger(rest, RING_AT);
+      const light = wearing.view(v, RING_AT, px, py);
+      const mm = PHOTO.mm * light.scale;
+      stage!.draw(rest, light, 1, { from: RING_AT, to: [x, y], angle, roll: PHOTO.turn[1], shadow: 1, size: PHOTO.mm * MM }, [
+        { x: 0.5 * mm, y: 1.2 * mm, strength: 0.22 },
+        { x: 1.3 * mm, y: 2.6 * mm, strength: 0.2 },
+        { x: 2.4 * mm, y: 4.6 * mm, strength: 0.16 },
+      ]);
+    }
   }
 
   function measure() {
@@ -421,6 +442,7 @@ export function startJourney() {
       scale: el.handFrame.offsetWidth / PHOTO.width,
     };
     idea.measure(W, H, isPhone);
+    wearing.measure(W, H);
   }
 
   measure();
@@ -454,8 +476,10 @@ export function startJourney() {
     const load = () => player.start();
     // The hand is loaded on the way to it, and it keeps breathing while it is in view.
     const live = () => {
-      if (state.v > 0.7 && state.v < 8.5) setStage();
-      if ((stage?.ready && state.v > 3.32 && state.v < 7.2) || idea.drifting(state.v)) render();
+      const { v } = state;
+      if ((v > 0.7 && v < 8.5) || v > 12) setStage();
+      if (v > 8) dive?.start(W, H);
+      if ((stage?.ready && v > 3.32 && v < 7.2) || idea.drifting(v) || v > 15.05) render();
     };
     gsap.ticker.add(live);
     signal.addEventListener("abort", () => gsap.ticker.remove(live));
@@ -515,6 +539,6 @@ export function startJourney() {
     listeners.abort();
     trigger.kill();
     travel.kill();
-    root.classList.remove("ready");
+    root.classList.remove("ready", "near-silk");
   };
 }

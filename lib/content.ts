@@ -20,7 +20,8 @@ export const AT = {
   rose: 9.4,
   idea: 11.05,
   statement: 13.85,
-  end: 14.05,
+  worn: 16.6,
+  end: 17,
 } as const;
 
 /** `|` breaks the line everywhere, `^` only on wide screens. */

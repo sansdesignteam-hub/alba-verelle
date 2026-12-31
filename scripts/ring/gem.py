@@ -110,8 +110,11 @@ def surroundings(p, d, look, rods, tint):
     return out
 
 
-def trace(size, tilt, turn, lean, dark=0, gold=GOLD, bounces=11):
-    """Returns the color (linear) and the coverage of the stone, size x size."""
+def trace(size, tilt, turn, lean, dark=0, gold=GOLD, bounces=11, window=None):
+    """Returns the color (linear) and the coverage of the stone, size x size.
+
+    With `window` (width, height, first row, last row, middle x, middle y, mm across), only those rows of that close-up.
+    """
     planes, rods = facets(), metal_parts()
     N, D = planes[:, :3], planes[:, 3]
     turned = rotation("X", tilt - CAMERA) @ rotation("Z", -turn) @ rotation("Y", lean)
@@ -125,6 +128,9 @@ def trace(size, tilt, turn, lean, dark=0, gold=GOLD, bounces=11):
     px = pts[:, 0] / -pts[:, 2] * DISTANCE / SPAN * size + size / 2
     py = size / 2 - pts[:, 1] / -pts[:, 2] * DISTANCE / SPAN * size
     x0, x1, y0, y1 = [int(v) for v in (px.min() - 1, px.max() + 2, py.min() - 1, py.max() + 2)]
+    if window:
+        width, height, y0, y1, cx, cy, across = window
+        x0, x1 = 0, width
     yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
     def follow(x, y):
         rays = np.stack([x, y, np.full_like(x, -DISTANCE)], -1)
@@ -180,6 +186,8 @@ def trace(size, tilt, turn, lean, dark=0, gold=GOLD, bounces=11):
         return color, hit
 
     x, y = (xx.ravel() + 0.5 - size / 2) * SPAN / size, (size / 2 - yy.ravel() - 0.5) * SPAN / size
+    if window:
+        x, y = (xx.ravel() + 0.5 - width / 2) * across / width + cx, (height / 2 - yy.ravel() - 0.5) * across / width + cy
     parts = [follow(x[i : i + 60000], y[i : i + 60000]) for i in range(0, len(x), 60000)]
     color, hit = (np.concatenate(part) for part in zip(*parts))
     color = color * np.array([1.13, 1.14, 1.15], np.float32)  # colorless, exposed a little brighter than the metal
